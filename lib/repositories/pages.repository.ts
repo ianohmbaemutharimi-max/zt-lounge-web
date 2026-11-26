@@ -1,0 +1,192 @@
+import { createClient } from "@/lib/supabase/server";
+import { SectionType } from "@/types/section.types";
+
+interface PageSectionWithType {
+  section: {
+    id: string;
+    page_id: string;
+    section_type: string;
+    title: string | null;
+    content: string | null;
+    display_order: number;
+    is_active: boolean;
+    config: Record<string, unknown>;
+    anchor: string | null;
+  };
+  sectionType: SectionType | null;
+}
+
+export async function getActivePagesWithSections(): Promise<{ page: ActivePage; sections: PageSectionWithType[] }[]> {
+  const supabase = await createClient();
+
+  // Fetch all active pages
+  const { data: pages, error: pagesError } = await supabase
+    .from("website_pages")
+    .select("id, name, slug, is_active")
+    .eq("is_active", true)
+    .order("name", { ascending: true });
+
+  if (pagesError) {
+    console.error("[pages.repository] Failed to fetch website_pages:", pagesError.message);
+    return [];
+  }
+
+  if (!pages || pages.length === 0) {
+    return [];
+  }
+
+  // Fetch all active sections for these pages
+  const pageIds = pages.map((p) => p.id);
+  const { data: sections, error: sectionsError } = await supabase
+    .from("page_sections")
+    .select("id, page_id, section_type, title, content, display_order, is_active, config, anchor")
+    .eq("is_active", true)
+    .in("page_id", pageIds)
+    .order("display_order", { ascending: true });
+
+  if (sectionsError) {
+    console.error("[pages.repository] Failed to fetch page_sections:", sectionsError.message);
+    return [];
+  }
+
+  // Fetch section types for enrichment
+  const sectionTypeKeys = [...new Set((sections ?? []).map((s) => s.section_type))];
+  const { data: sectionTypes, error: typesError } = await supabase
+    .from("section_types")
+    .select("key, label, renderer, default_config, scope_mode, scope_column, is_active")
+    .in("key", sectionTypeKeys);
+
+  if (typesError) {
+    console.error("[pages.repository] Failed to fetch section_types:", typesError.message);
+    return [];
+  }
+
+  // Build section type map
+  const sectionTypeMap = new Map<string, SectionType>();
+  if (sectionTypes) {
+    sectionTypes.forEach((st: any) => {
+      sectionTypeMap.set(st.key, {
+        key: st.key,
+        label: st.label,
+        renderer: st.renderer,
+        default_config: st.default_config || {},
+        scope_mode: st.scope_mode ?? "global",
+        scope_column: st.scope_column,
+        is_active: st.is_active,
+      });
+    });
+  }
+
+  // Group sections by page and enrich with section type info
+  const pagesWithSections = pages.map((page) => {
+    const pageSections = (sections ?? [])
+      .filter((s) => s.page_id === page.id && s.is_active)
+      .sort((a, b) => a.display_order - b.display_order);
+
+    const enrichedSections = pageSections.map((section) => ({
+      section: {
+        id: section.id,
+        page_id: section.page_id,
+        section_type: section.section_type,
+        title: section.title,
+        content: section.content,
+        display_order: section.display_order,
+        is_active: section.is_active,
+        config: section.config ?? {},
+        anchor: section.anchor,
+      },
+      sectionType: sectionTypeMap.get(section.section_type) ?? null,
+    }));
+
+    return {
+      page,
+      sections: enrichedSections,
+    };
+  });
+
+  return pagesWithSections;
+}
+
+/**
+ * Fetches a single active page by slug with its associated sections.
+ * 
+ * @param slug - The page slug to look up (e.g., "lounge", "restaurant", "events", etc.)
+ */
+export async function getPageBySlug(slug: string): Promise<{
+  page: ActivePage | null;
+  sections: PageSectionWithType[];
+} | null> {
+  const supabase = await createClient();
+
+  // Fetch the active page by slug
+  const { data: page, error: pageError } = await supabase
+    .from("website_pages")
+    .select("id, name, slug, is_active")
+    .eq("slug", slug)
+    .eq("is_active", true)
+    .single();
+
+  if (pageError || !page) {
+    console.error("[pages.repository] Page not found for slug:", slug, pageError?.message);
+    return null;
+  }
+
+  // Fetch active sections for this page
+  const { data: sections, error: sectionsError } = await supabase
+    .from("page_sections")
+    .select("id, page_id, section_type, title, content, display_order, is_active, config, anchor")
+    .eq("page_id", page.id)
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+
+  if (sectionsError) {
+    console.error("[pages.repository] Failed to fetch page_sections for page:", sectionsError.message);
+    return { page, sections: [] };
+  }
+
+  // Fetch section types for enrichment
+  const sectionTypeKeys = [...new Set((sections ?? []).map((s) => s.section_type))];
+  const { data: sectionTypes, error: typesError } = await supabase
+    .from("section_types")
+    .select("key, label, renderer, default_config, scope_mode, scope_column, is_active")
+    .in("key", sectionTypeKeys);
+
+  if (typesError) {
+    console.error("[pages.repository] Failed to fetch section_types:", typesError.message);
+    return { page, sections: (sections ?? []).map((s) => ({ section: s, sectionType: null })) };
+  }
+
+  // Build section type map
+  const sectionTypeMap = new Map<string, SectionType>();
+  if (sectionTypes) {
+    sectionTypes.forEach((st: any) => {
+      sectionTypeMap.set(st.key, {
+        key: st.key,
+        label: st.label,
+        renderer: st.renderer,
+        default_config: st.default_config ?? {},
+        scope_mode: st.scope_mode ?? "global",
+        scope_column: st.scope_column,
+        is_active: st.is_active,
+      });
+    });
+  }
+
+  // Enrich sections with type info
+  const enrichedSections = (sections ?? []).map((section) => ({
+    section: {
+      id: section.id,
+      page_id: section.page_id,
+      section_type: section.section_type,
+      title: section.title,
+      content: section.content,
+      display_order: section.display_order,
+      is_active: section.is_active,
+      config: section.config ?? {},
+      anchor: section.anchor,
+    },
+    sectionType: sectionTypeMap.get(section.section_type) ?? null,
+  }));
+
+  return { page, sections: enrichedSections };
+}

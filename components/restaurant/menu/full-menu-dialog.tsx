@@ -1,11 +1,8 @@
-import Image from "next/image";
-import Link from "next/link";
-import { MenuItem } from "@/data/restaurant-menu";
+import { MenuItem, MENU_ITEMS } from "@/data/restaurant-menu";
 import { MenuCategoryFilter } from "./menu-category-filter";
 import { MenuItemCard } from "./menu-item-card";
 
 interface FullMenuDialogProps {
-  isOpen: boolean;
   onClose: () => void;
   selectedCategory: string;
   onCategoryChange: (category: string) => void;
@@ -13,7 +10,6 @@ interface FullMenuDialogProps {
 }
 
 export function FullMenuDialog({
-  isOpen,
   onClose,
   selectedCategory,
   onCategoryChange,

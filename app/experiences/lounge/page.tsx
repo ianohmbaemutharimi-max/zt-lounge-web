@@ -1,10 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
 import { SectionRenderer } from "@/components/sections/section-renderer";
 import { getPageBySlug } from "@/lib/repositories/pages.repository";
+import { getSharedContent } from "@/lib/repositories/shared-content.repository";
 
 export default async function LoungePage() {
   const { page, sections } = await getPageBySlug("lounge");
+  const sharedContent = await getSharedContent();
 
   if (!page) {
     return (

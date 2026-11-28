@@ -1,4 +1,6 @@
-import type { SharedContent } from "./content.types";
+import type { SharedContent, SectionType } from "./content.types";
+
+export type { SectionType };
 
 export type SectionId =
   | "hero"
@@ -7,7 +9,11 @@ export type SectionId =
   | "testimonials"
   | "contact-cta"
   | "experience-cards"
-  | "featured-services";
+  | "featured-services"
+  | "info-cards"
+  | "nav-cards"
+  | "menu"
+  | "promotions";
 
 export interface SectionConfig {
   id: SectionId;

@@ -1,11 +1,8 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
-import { MenuItem, MENU_ITEMS, MENU_CATEGORIES } from "@/data/restaurant-menu";
+import { MenuItem, MENU_ITEMS } from "@/data/restaurant-menu";
 import { MenuItemCard } from "./menu-item-card";
 import { FullMenuDialog } from "./full-menu-dialog";
-import { MenuCategoryFilter } from "./menu-category-filter";
 import { MenuItemDetailDialog } from "./menu-item-detail-dialog";
 import { useState } from "react";
 
@@ -14,7 +11,7 @@ interface MenuSystemProps {
 }
 
 export function MenuSystem({ initialCategory = "All" }: MenuSystemProps) {
-  const [menuIsOpen, setMenuIsOpen] = useState(false);
+  const [, setMenuIsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [detailItem, setDetailItem] = useState<MenuItem | null>(null);
   const [fromPreview, setFromPreview] = useState(false);
@@ -57,7 +54,6 @@ export function MenuSystem({ initialCategory = "All" }: MenuSystemProps) {
 
       {/* Full Menu Dialog */}
       <FullMenuDialog
-        isOpen={menuIsOpen}
         onClose={handleDialogClose}
         selectedCategory={selectedCategory}
         onCategoryChange={setSelectedCategory}
@@ -65,10 +61,8 @@ export function MenuSystem({ initialCategory = "All" }: MenuSystemProps) {
 
       {/* Menu Item Detail Dialog */}
       <MenuItemDetailDialog
-        isOpen={!!detailItem}
         onClose={handleDialogClose}
         item={detailItem}
-        fromPreview={fromPreview}
       />
     </div>
   );

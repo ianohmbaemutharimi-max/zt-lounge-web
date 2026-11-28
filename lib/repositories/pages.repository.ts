@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { SectionType } from "@/types/section.types";
+import { ActivePage, SectionType } from "@/types/content.types";
 
 interface PageSectionWithType {
   section: {
@@ -53,7 +53,7 @@ export async function getActivePagesWithSections(): Promise<{ page: ActivePage; 
   const sectionTypeKeys = [...new Set((sections ?? []).map((s) => s.section_type))];
   const { data: sectionTypes, error: typesError } = await supabase
     .from("section_types")
-    .select("key, label, renderer, default_config, scope_mode, scope_column, is_active")
+    .select("key, label, renderer, default_config, scope_mode, scope_column, source_table, page_flag, is_active")
     .in("key", sectionTypeKeys);
 
   if (typesError) {
@@ -64,15 +64,18 @@ export async function getActivePagesWithSections(): Promise<{ page: ActivePage; 
   // Build section type map
   const sectionTypeMap = new Map<string, SectionType>();
   if (sectionTypes) {
-    sectionTypes.forEach((st: any) => {
-      sectionTypeMap.set(st.key, {
-        key: st.key,
-        label: st.label,
-        renderer: st.renderer,
-        default_config: st.default_config || {},
-        scope_mode: st.scope_mode ?? "global",
-        scope_column: st.scope_column,
-        is_active: st.is_active,
+    sectionTypes.forEach((st) => {
+      const typed = st as SectionType;
+      sectionTypeMap.set(typed.key, {
+        key: typed.key,
+        label: typed.label,
+        renderer: typed.renderer,
+        default_config: typed.default_config || {},
+        scope_mode: typed.scope_mode ?? "global",
+        scope_column: typed.scope_column,
+        source_table: typed.source_table,
+        page_flag: typed.page_flag,
+        is_active: typed.is_active,
       });
     });
   }
@@ -115,7 +118,7 @@ export async function getActivePagesWithSections(): Promise<{ page: ActivePage; 
 export async function getPageBySlug(slug: string): Promise<{
   page: ActivePage | null;
   sections: PageSectionWithType[];
-} | null> {
+}> {
   const supabase = await createClient();
 
   // Fetch the active page by slug
@@ -128,7 +131,7 @@ export async function getPageBySlug(slug: string): Promise<{
 
   if (pageError || !page) {
     console.error("[pages.repository] Page not found for slug:", slug, pageError?.message);
-    return null;
+    return { page: null, sections: [] };
   }
 
   // Fetch active sections for this page
@@ -148,7 +151,7 @@ export async function getPageBySlug(slug: string): Promise<{
   const sectionTypeKeys = [...new Set((sections ?? []).map((s) => s.section_type))];
   const { data: sectionTypes, error: typesError } = await supabase
     .from("section_types")
-    .select("key, label, renderer, default_config, scope_mode, scope_column, is_active")
+    .select("key, label, renderer, default_config, scope_mode, scope_column, source_table, page_flag, is_active")
     .in("key", sectionTypeKeys);
 
   if (typesError) {
@@ -159,15 +162,18 @@ export async function getPageBySlug(slug: string): Promise<{
   // Build section type map
   const sectionTypeMap = new Map<string, SectionType>();
   if (sectionTypes) {
-    sectionTypes.forEach((st: any) => {
-      sectionTypeMap.set(st.key, {
-        key: st.key,
-        label: st.label,
-        renderer: st.renderer,
-        default_config: st.default_config ?? {},
-        scope_mode: st.scope_mode ?? "global",
-        scope_column: st.scope_column,
-        is_active: st.is_active,
+    sectionTypes.forEach((st) => {
+      const typed = st as SectionType;
+      sectionTypeMap.set(typed.key, {
+        key: typed.key,
+        label: typed.label,
+        renderer: typed.renderer,
+        default_config: typed.default_config ?? {},
+        scope_mode: typed.scope_mode ?? "global",
+        scope_column: typed.scope_column,
+        source_table: typed.source_table,
+        page_flag: typed.page_flag,
+        is_active: typed.is_active,
       });
     });
   }
@@ -190,3 +196,6 @@ export async function getPageBySlug(slug: string): Promise<{
 
   return { page, sections: enrichedSections };
 }
+
+
+

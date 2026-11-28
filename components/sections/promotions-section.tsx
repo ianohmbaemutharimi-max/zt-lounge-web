@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { SharedContent } from "@/types/content.types";
 
 interface Promotion {
   id: string;
@@ -36,11 +35,11 @@ export function PromotionsSection({ promotions }: PromotionsSectionProps) {
                     {promotion.subtitle}
                   </p>
                 )}
-                {promotion.config?.imageSrc && (
+                {(promotion.config?.imageSrc as string | undefined) && (
                   <div className="rounded-lg overflow-none shadow-md mt-4">
                     <Image
-                      src={promotion.config.imageSrc}
-                      alt={promotion.config?.imageAlt ?? "Promotion image"}
+                      src={promotion.config.imageSrc as string}
+                      alt={promotion.config?.imageAlt as string ?? "Promotion image"}
                       width={600}
                       height={400}
                       className="w-full h-48 object-cover"

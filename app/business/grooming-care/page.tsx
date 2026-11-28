@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { SectionRenderer } from "@/components/sections/section-renderer";
 import { getPageBySlug } from "@/lib/repositories/pages.repository";

@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 interface MenuCategoryFilterProps {
   activeCategory: string;
   onCategoryChange: (category: string) => void;
@@ -20,8 +18,8 @@ export function MenuCategoryFilter({
           className={`rounded-md px-3 py-1 text-sm font-medium transition-colors ${
             activeCategory === category
               ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:bg-primary/10"}
-          }>
+              : "text-muted-foreground hover:bg-primary/10"
+          }`}>
             {category}
           </button>
         ))}

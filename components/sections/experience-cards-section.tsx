@@ -1,4 +1,4 @@
-import { SharedContent } from "@/types/content.types";
+
 
 interface ServiceCardProps {
   title: string;

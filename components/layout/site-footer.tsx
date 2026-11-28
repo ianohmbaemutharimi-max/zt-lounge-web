@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import Image from "next/image";
+import Link from "next/link";
 import { WhatsAppLink } from "@/components/layout/whatsapp-link";
 import { SharedContent } from "@/types/content.types";
 
@@ -17,7 +18,7 @@ export function SiteFooter({ content }: SiteFooterProps) {
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center gap-2 mb-4">
               {content.favicon && (
-                <img
+                <Image
                   src={content.favicon.public_url}
                   alt=""
                   width={24}

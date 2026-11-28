@@ -97,6 +97,28 @@ export interface HeroSlide {
   media?: MediaAsset | null;
 }
 
+export interface ActivePage {
+  id: string;
+  name: string;
+  slug: string;
+  is_active: boolean;
+}
+
+export interface PageSectionWithType {
+  section: {
+    id: string;
+    page_id: string;
+    section_type: string;
+    title: string | null;
+    content: string | null;
+    display_order: number;
+    is_active: boolean;
+    config: Record<string, unknown>;
+    anchor: string | null;
+  };
+  sectionType: SectionType | null;
+}
+
 export interface PageSection {
   id: string;
   page_id: string;

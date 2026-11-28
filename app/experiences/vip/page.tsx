@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { SectionRenderer } from "@/components/sections/section-renderer";
 import { getPageBySlug } from "@/lib/repositories/pages.repository";
@@ -59,7 +58,8 @@ export default async function VipPage() {
       </section>
 
       {/* VIP Sections rendered from database */}
-      <SectionRenderer sections={sections} content={{ business: null }} />
+      <SectionRenderer sections={sections} content={null} />
     </main>
   );
 }
+

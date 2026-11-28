@@ -1,19 +1,14 @@
 import Image from "next/image";
-import Link from "next/link";
 import { MenuItem } from "@/data/restaurant-menu";
 
 interface MenuItemDetailDialogProps {
-  isOpen: boolean;
   onClose: () => void;
   item: MenuItem | null;
-  fromPreview: boolean;
 }
 
 export function MenuItemDetailDialog({
-  isOpen,
   onClose,
   item,
-  fromPreview,
 }: MenuItemDetailDialogProps) {
   if (!item) {
     return null;

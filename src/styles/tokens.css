@@ -1,0 +1,91 @@
+/* ZT Lounge CSS Tokens - chrome-only, do not modify global tokens */
+:root {
+  /* Dark mode defaults */
+  --zt-bg: #0a0a0a;
+  --zt-text: #fff;
+  --zt-text-secondary: #aaa;
+  --zt-gold: #c9a84c;
+  --zt-gold-hover: #b8952e;
+  --zt-border: rgba(201, 168, 76, .1);
+  --zt-card-bg: #1a1a1a;
+  --zt-header-bg: rgba(10, 10, 10, .92);
+  --zt-header-border: rgba(201, 168, 76, .1);
+  --zt-nav-color: #aaa;
+  --zt-nav-hover: #fff;
+
+  /* Light mode overrides (applied via .light-mode class) */
+  .light-mode {
+    --zt-bg: #f5f5f5;
+    --zt-text: #1a1a1a;
+    --zt-text-secondary: #555;
+    --zt-border: rgba(0, 0, 0, .08);
+    --zt-card-bg: #fff;
+    --zt-header-bg: rgba(255, 255, 255, .95);
+    --zt-header-border: rgba(0, 0, 0, .06);
+    --zt-nav-color: #555;
+    --zt-nav-hover: #000;
+  }
+}
+
+/* Apply zt tokens to html element for header/footer scoping */
+html.light-mode {
+  --zt-bg: inherit;
+  --zt-text: inherit;
+  --zt-text-secondary: inherit;
+  --zt-gold: inherit;
+  --zt-gold-hover: inherit;
+  --zt-border: inherit;
+  --zt-card-bg: inherit;
+  --zt-header-bg: inherit;
+  --zt-header-border: inherit;
+  --zt-nav-color: inherit;
+  --zt-nav-hover: inherit;
+}
+
+/* Header and footer use zt tokens */
+.header {
+  background: var(--zt-header-bg);
+  border-bottom: var(--zt-header-border);
+  font-family: var(--font-inter);
+  color: var(--zt-text);
+}
+
+.footer {
+  border-top: var(--zt-header-border);
+  background: var(--zt-card-bg);
+  color: var(--zt-text);
+  font-family: var(--font-inter);
+}
+
+/* Navigation links */
+.nav-link {
+  color: var(--zt-nav-color);
+  font-family: var(--font-inter);
+}
+.nav-link:hover,
+.nav-link.active {
+  color: var(--zt-nav-hover);
+  border-bottom: 2px solid var(--zt-gold);
+}
+
+/* Buttons */
+.btn-gold {
+  background: var(--zt-gold);
+  color: #0a0a0a;
+  font-family: var(--font-inter);
+}
+.btn-gold:hover {
+  background: var(--zt-gold-hover);
+}
+
+/* Social buttons */
+.social-btn {
+  background: var(--zt-bg);
+  color: var(--zt-text);
+  border: 1px var(--zt-border) solid;
+  font-family: var(--font-inter);
+}
+
+/* Logo */
+.logo-dark { background: var(--zt-bg); }
+.logo-light { background: var(--zt-bg); }

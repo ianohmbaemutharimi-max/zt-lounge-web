@@ -26,32 +26,32 @@ export function MenuListSection({ items }: MenuListSectionProps) {
   return (
     <section className="py-24 md:py-32 bg-background">
       <div className="max-w-7xl mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {items.map((item) => {
             if (!item.is_active) return null;
 
             return (
-              <div key={item.id} className="rounded-lg border border-border p-6 hover:border-primary transition-colors">
+              <div key={item.id} className="border border-border p-8 hover:border-champagne transition-colors group">
                 {item.media_id && item.alt_text ? (
-                  <div className="rounded-lg overflow-none shadow-md mb-4">
+                  <div className="relative rounded-sm overflow-none shadow-sm mb-6">
                     <Image
                       src="/placeholder-menu-item.jpg"
                       alt={item.alt_text}
                       width={400}
                       height={300}
-                      className="w-full h-48 object-cover"
+                      className="w-full h-48 object-cover object-center"
                     />
                   </div>
                 ) : (
-                  <div className="mb-4">
-                    <h4 className="text-xl font-semibold text-primary mb-2">
+                  <div className="mb-6">
+                    <h4 className="text-xl font-serif font-semibold text-primary mb-2">
                       {item.name}
                     </h4>
                   </div>
                 )}
 
                 {item.description && (
-                  <p className="text-text text-sm leading-relaxed">
+                  <p className="text-charcoal/90 text-sm leading-relaxed">
                     {item.description}
                   </p>
                 )}

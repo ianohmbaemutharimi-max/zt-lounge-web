@@ -23,25 +23,25 @@ export function NavCardsSection({ cards }: NavCardsSectionProps) {
   return (
     <section className="py-24 md:py-32 bg-background">
       <div className="max-w-7xl mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {cards.map((card) => {
             if (!card.is_active || !card.href) return null;
 
             return (
-              <div key={card.id} className="rounded-lg border border-border p-6 hover:border-primary transition-colors">
+              <div key={card.id} className="border border-border p-8 hover:border-champagne transition-colors group">
                 {card.media_id && card.alt_text ? (
-                  <div className="rounded-lg overflow-none shadow-md mb-4">
+                  <div className="relative rounded-sm overflow-none shadow-sm mb-6">
                     <Image
                       src="/placeholder-nav-card.jpg"
                       alt={card.alt_text}
                       width={400}
                       height={200}
-                      className="w-full h-48 object-cover"
+                      className="w-full h-48 object-cover object-center"
                     />
                   </div>
                 ) : (
-                  <div className="mb-4">
-                    <h4 className="text-xl font-semibold text-primary mb-2">
+                  <div className="mb-6">
+                    <h4 className="text-xl font-serif font-semibold text-primary mb-2">
                       {card.name}
                     </h4>
                   </div>
@@ -50,7 +50,7 @@ export function NavCardsSection({ cards }: NavCardsSectionProps) {
                 <div>
                   <Link
                     href={card.href}
-                    className="rounded-full border border-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/10 transition-colors"
+                    className="inline-flex items-center justify-center bg-champagne text-champagne-foreground px-6 py-2.5 text-sm font-semibold tracking-wider hover:bg-champagne/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne focus-visible:ring-offset-2"
                   >
                     {card.name}
                   </Link>

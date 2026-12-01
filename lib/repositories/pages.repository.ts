@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { ActivePage, SectionType } from "@/types/content.types";
+import { ActivePage, PageFeature, SectionType } from "@/types/content.types";
+import { HeroSlide } from "@/types/content.types";
 
 interface PageSectionWithType {
   section: {
@@ -195,6 +196,85 @@ export async function getPageBySlug(slug: string): Promise<{
   }));
 
   return { page, sections: enrichedSections };
+}
+
+/** Fetches active hero slides for a specific page. */
+export async function getHeroSlidesByPage(pageId: string): Promise<HeroSlide[]> {
+  const supabase = await createClient();
+  const { data: heroSlides, error } = await supabase
+    .from("hero_slides")
+    .select("*")
+    .eq("page_id", pageId)
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+  if (error) {
+    console.error("[pages.repository] Failed to fetch hero slides:", error.message);
+    return [];
+  }
+  return (heroSlides as HeroSlide[] ?? []) ?? [];
+}
+
+/** Fetches active homepage promotions. */
+export async function getPromotionsForHomepage(): Promise<any[]> {
+  const supabase = await createClient();
+  const { data: promotions, error } = await supabase
+    .from("promotions")
+    .select("*")
+    .eq("is_active", true)
+    .eq("show_on_homepage", true)
+    .order("display_order", { ascending: true });
+  if (error) {
+    console.error("[pages.repository] Failed to fetch homepage promotions:", error.message);
+    return [];
+  }
+  return (promotions as any[] ?? []) ?? [];
+}
+
+/** Fetches active promotions for a specific page. */
+export async function getPromotionsForPage(pageId: string): Promise<any[]> {
+  const supabase = await createClient();
+  const { data: promotions, error } = await supabase
+    .from("promotions")
+    .select("*")
+    .eq("page_id", pageId)
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+  if (error) {
+    console.error("[pages.repository] Failed to fetch promotions:", error.message);
+    return [];
+  }
+  return (promotions as any[] ?? []) ?? [];
+}
+
+/** Fetches all active membership plans. */
+export async function getMembershipPlans(): Promise<any[]> {
+  const supabase = await createClient();
+  const { data: plans, error } = await supabase
+    .from("membership_plans")
+    .select("*")
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+  if (error) {
+    console.error("[pages.repository] Failed to fetch membership plans:", error.message);
+    return [];
+  }
+  return (plans as any[] ?? []) ?? [];
+}
+
+/** Get page features scoped by page key. */
+export async function getPageFeatures(pageKey: string): Promise<PageFeature[]> {
+  const supabase = await createClient();
+  const { data: features, error } = await supabase
+    .from("page_features")
+    .select("*")
+    .eq("page_key", pageKey)
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+  if (error) {
+    console.error("[pages.repository] Failed to fetch page features:", error.message);
+    return [];
+  }
+  return features ?? [];
 }
 
 

@@ -19,30 +19,30 @@ export function PromotionsSection({ promotions }: PromotionsSectionProps) {
   return (
     <section className="py-24 md:py-32 bg-background">
       <div className="max-w-7xl mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {promotions.map((promotion) => {
             if (!promotion.is_active || !promotion.title) return null;
 
             return (
-              <div key={promotion.id} className="rounded-lg border border-border p-6 hover:border-primary transition-colors">
+              <div key={promotion.id} className="border border-border p-8 hover:border-champagne transition-colors group">
                 {promotion.title && (
-                  <h4 className="text-xl font-semibold text-primary mb-2">
+                  <h4 className="text-lg font-serif font-semibold text-primary mb-4 group-hover:text-champagne transition-colors">
                     {promotion.title}
                   </h4>
                 )}
                 {promotion.subtitle && (
-                  <p className="text-text text-sm leading-relaxed">
+                  <p className="text-charcoal/90 text-sm leading-relaxed mb-6">
                     {promotion.subtitle}
                   </p>
                 )}
                 {(promotion.config?.imageSrc as string | undefined) && (
-                  <div className="rounded-lg overflow-none shadow-md mt-4">
+                  <div className="relative rounded-sm overflow-hidden border border-border/60">
                     <Image
                       src={promotion.config.imageSrc as string}
                       alt={promotion.config?.imageAlt as string ?? "Promotion image"}
                       width={600}
                       height={400}
-                      className="w-full h-48 object-cover"
+                      className="w-full h-48 object-cover object-center"
                     />
                   </div>
                 )}

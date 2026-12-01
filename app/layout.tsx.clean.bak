@@ -1,0 +1,84 @@
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+import { getSharedContent } from "@/lib/repositories/shared-content.repository";
+import { getFont } from "next/font";
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+
+// Playfair Display: 400, 600, 700, 800 for headings (footer h4, section titles)
+const playfair = getFont({
+  variable: "--font-playfair",
+  google: {
+    family: "Playfair Display",
+    subsets: ["latin"],
+    weights: ["400", "600", "700", "800"],
+  },
+});
+
+// Inter: 300-700 for nav, links and body text of header/footer
+const inter = getFont({
+  variable: "--font-inter",
+  google: {
+    family: "Inter",
+    subsets: ["latin"],
+    weights: ["300", "400", "500", "600", "700"],
+  },
+});
+
+const GeistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const GeistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+}
+
+// Pre-paint inline script to set theme from localStorage without hydration mismatch
+const themeScript = `
+  (function() {
+    var storedTheme = localStorage.getItem("zt-theme");
+    var html = document.documentElement;
+    if (storedTheme === "light") {
+      html.classList.add("light-mode");
+      html.style.colorScheme = "light";
+    } else {
+      // default to dark (including when no preference is stored)
+      html.classList.remove("light-mode");
+      html.style.colorScheme = "dark";
+    }
+  })();
+`;
+
+// eslint-disable-next-line react/no-unsafe-inline
+export const metadata: Metadata = {
+  title: "ZT Lounge Meru",
+  description: "Premium Dining • VIP Cabins • Lounge & Bar • Events • Conference • Auto Spa",
+};
+
+export default async function RootLayout({
+  children,
+}: React.PropsWithChildren) {
+  const content = await getSharedContent();
+
+  return (
+    <html
+      lang="en"
+      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-full flex flex-col text-foreground antialiased">
+        {/* Pre-paint theme script - suppresses hydration warning and sets theme */}
+        <script
+          dangerouslySetInnerHTML={{ __html: themeScript }}
+          suppressHydrationWarning
+        />
+        <SiteHeader content={content} />
+        <main className="flex-1">{children}</main>
+        <SiteFooter content={content} />
+      </body>
+    </html>
+  );
+}

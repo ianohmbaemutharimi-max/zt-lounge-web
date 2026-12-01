@@ -15,7 +15,7 @@ export function SiteHeader({ content }: SiteHeaderProps) {
   const logoAlt = content.logo ? content.logo.alt_text ?? "ZT Lounge logo" : "ZT Lounge logo";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-champagne bg-background/95 backdrop-blur-md">
       <div className="flex items-center justify-between px-6 py-4">
         <Link href="/" className="flex items-center gap-2">
           {logoUrl ? (
@@ -37,18 +37,18 @@ export function SiteHeader({ content }: SiteHeaderProps) {
           </span>
         </Link>
 
-        <DesktopNavigation items={content.navigation} />
+        <DesktopNavigation items={content.navigation} className="text-foreground hover:text-champagne transition-colors" />
 
         <div className="flex items-center gap-4">
           <ThemeToggle />
           <WhatsAppLink
             phoneNumber={content.business?.whatsapp ?? ""}
             label="WhatsApp"
-            className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-medium bg-accent text-accent-foreground text-sm font-medium hover:bg-accent/90 transition-colors"
+            className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-medium bg-champagne text-champagne-foreground text-sm font-medium hover:bg-champagne/90 transition-colors"
           />
         </div>
 
-        <button className="sm:hidden text-foreground hover:text-accent" aria-label="Open mobile menu">
+        <button className="sm:hidden text-foreground hover:text-champagne" aria-label="Open mobile menu">
           ☰
         </button>
       </div>

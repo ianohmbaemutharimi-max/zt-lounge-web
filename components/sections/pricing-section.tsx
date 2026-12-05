@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { BaseSectionProps } from "@/types/content.types";
 
 interface PricingItem {
   id: string;
@@ -14,21 +15,17 @@ interface PricingItem {
   resolved_media_alt?: string | null;
 }
 
-interface PricingSectionProps {
-  items: PricingItem[];
+interface PricingSectionProps extends BaseSectionProps {
+  items?: PricingItem[];
 }
 
-export function PricingSection({ items }: PricingSectionProps) {
-  const activeItems = items.filter((i) => i.is_active);
+export function PricingSection({ items, data }: PricingSectionProps) {
+  const resolvedItems = ((items?.length ?? 0) > 0 ? items : (Array.isArray(data) ? data : [])) ?? [];
+  const activeItems = resolvedItems.filter((i) => i.is_active);
 
+  // WI-5: Return null for empty data instead of showing shell message
   if (activeItems.length === 0) {
-    return (
-      <section className="py-24 md:py-32 bg-background">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-text">No pricing packages available.</p>
-        </div>
-      </section>
-    );
+    return null;
   }
 
   return (

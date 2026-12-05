@@ -14,7 +14,8 @@ interface LoadedSectionData {
  *   - column: WHERE scope_column = page_id
  *   - global: no scope filter (fetch all from source_table)
  *   - inline: use section.title / section.content directly
- *   - array: treated like global
+ * The section_types table's source_table column determines whether data comes from
+ * service_card_types (card type) or service_categories (service category).
  *
  * Batches queries: one query per distinct source_table per page.
  * Resolves media_id -> media_assets.public_url via resolveMedia().
@@ -28,14 +29,14 @@ export async function loadSectionData({
   sections: { id: string; section_type: string; title?: string | null; content?: string | null }[];
   sectionTypes: Map<string, SectionType>;
 }): Promise<LoadedSectionData[]> {
-  const supabase = await createCookieLessClient();
+  const supabase = createCookieLessClient();
   const sectionsByType = new Map<string, typeof sections>();
   for (const section of sections) {
     const existing = sectionsByType.get(section.section_type) ?? [];
     existing.push(section);
     sectionsByType.set(section.section_type, existing);
   }
-  // Determine which source_tables we need to query
+
   const tableToTypes = new Map<string, string[]>();
   const inlineResults = new Map<string, { title: string | null; content: string | null }>();
 
@@ -59,12 +60,11 @@ export async function loadSectionData({
     }
   }
 
-  // Fetch distinct source_tables in batch (one query per table)
   interface DbRow extends Record<string, unknown> {
-  media_id?: string | null;
-  display_order?: number;
-  is_active?: boolean;
-}
+    media_id?: string | null;
+    display_order?: number;
+    is_active?: boolean;
+  }
 
   const tableData = new Map<string, DbRow[]>();
   const allMediaIds = new Set<string>();
@@ -76,51 +76,31 @@ export async function loadSectionData({
     let scopeColumn: string | null = null;
     for (const tk of typeKeys) {
       const st = sectionTypes.get(tk);
-      if (st) {
-        scopeMode = st.scope_mode;
-        scopeColumn = st.scope_column;
-        break;
-      }
+      if (st) { scopeMode = st.scope_mode; scopeColumn = st.scope_column; break; }
     }
 
     let query = supabase.from(tableName).select("*");
 
-    // Only filter by is_active if the table has that column (skip business_settings which doesn't have it)
-    try {
-      const { error: schemaError } = await supabase.from(tableName).select("*").eq("is_active", true).limit(1);
-      if (!schemaError) {
-        query = query.eq("is_active", true);
-      }
-    } catch {
-      // Table doesn't have is_active column — skip the filter
-    }
+    // Schema is known from migrations; filter on is_active directly.
+    query = query.eq("is_active", true);
 
-    if (scopeMode === "column" && scopeColumn) {
+    // WI-1: Gallery central page shows ALL items with show_in_gallery_page=true
+    // regardless of page_id; other pages stay scoped by page_id
+    if (tableName === "gallery") {
+      // Gallery page (895685c3-cb2f-44a1-8416-2e9c9995298f) shows all items with show_in_gallery_page=true
+      // Other pages filter by their page_id
+      const isGalleryPage = pageId === "895685c3-cb2f-44a1-8416-2e9c9995298f";
+      if (isGalleryPage) {
+        query = query.eq("show_in_gallery_page", true);
+      } else if (scopeMode === "column" && scopeColumn) {
+        query = query.eq(scopeColumn, pageId);
+      }
+    } else if (scopeMode === "column" && scopeColumn) {
       query = query.eq(scopeColumn, pageId);
     }
 
-    // Only filter by is_active if the table has that column (skip business_settings which doesn't have it)
-    try {
-      const { error: schemaError } = await supabase.from(tableName).select("*").eq("is_active", true).limit(1);
-      if (!schemaError) {
-        query = query.eq("is_active", true);
-      }
-    } catch {
-      // Table doesn't have is_active column — skip the filter
-    }
+    const orderedQuery = query.order("display_order", { ascending: true });
 
-    // Only order by display_order if the table has that column (business_settings doesn't have display_order)
-    // Order by display_order if possible, otherwise fall back to id
-    // (business_settings table doesn't have display_order column)
-    let orderedQuery;
-    try {
-      // Test if display_order column exists by attempting a query
-      await supabase.from(tableName).select("*").order("display_order", { ascending: true }).limit(1);
-      orderedQuery = query.order("display_order", { ascending: true });
-    } catch {
-      // Column doesn't exist, fall back to ordering by id
-      orderedQuery = query.order("id", { ascending: true });
-    }
     const { data, error } = await orderedQuery;
 
     if (error) {
@@ -130,17 +110,12 @@ export async function loadSectionData({
     }
 
     const rows = (data ?? []) as Record<string, unknown>[];
-
     for (const row of rows) {
-      if (row.media_id && typeof row.media_id === "string") {
-        allMediaIds.add(row.media_id);
-      }
+      if (row.media_id && typeof row.media_id === "string") allMediaIds.add(row.media_id);
     }
-
     tableData.set(tableName, rows);
   }
 
-  // Fetch media assets in a single batch
   const mediaMap = new Map<string, { public_url: string | null; alt_text: string | null }>();
   if (allMediaIds.size > 0) {
     const { data: mediaAssets, error: mediaError } = await supabase
@@ -151,23 +126,16 @@ export async function loadSectionData({
     if (!mediaError && mediaAssets) {
       for (const asset of mediaAssets) {
         const resolved = resolveMedia(asset as unknown as import("@/types/content.types").MediaAsset);
-        mediaMap.set(asset.id, {
-          public_url: resolved?.public_url ?? null,
-          alt_text: resolved?.alt_text ?? null,
-        });
+        mediaMap.set(asset.id, { public_url: resolved?.public_url ?? null, alt_text: resolved?.alt_text ?? null });
       }
     }
   }
 
-  // Build results
   const results: LoadedSectionData[] = [];
 
   for (const section of sections) {
     const st = sectionTypes.get(section.section_type);
-    if (!st) {
-      results.push({ sectionId: section.id, sectionType: section.section_type, data: null });
-      continue;
-    }
+    if (!st) { results.push({ sectionId: section.id, sectionType: section.section_type, data: null }); continue; }
 
     if (st.scope_mode === "inline") {
       const inline = inlineResults.get(section.id);
@@ -179,13 +147,9 @@ export async function loadSectionData({
       continue;
     }
 
-    if (!st.source_table) {
-      results.push({ sectionId: section.id, sectionType: section.section_type, data: null });
-      continue;
-    }
+    if (!st.source_table) { results.push({ sectionId: section.id, sectionType: section.section_type, data: null }); continue; }
 
     const rows = tableData.get(st.source_table) ?? [];
-
     const rowsWithMedia = rows.map((row: DbRow) => {
       const rowCopy = { ...row };
       const mediaId = row.media_id;
@@ -199,11 +163,7 @@ export async function loadSectionData({
       return rowCopy;
     });
 
-    results.push({
-      sectionId: section.id,
-      sectionType: section.section_type,
-      data: rowsWithMedia,
-    });
+    results.push({ sectionId: section.id, sectionType: section.section_type, data: rowsWithMedia });
   }
 
   return results;

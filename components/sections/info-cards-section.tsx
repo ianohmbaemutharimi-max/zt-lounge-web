@@ -1,4 +1,5 @@
 
+import type { BaseSectionProps } from "@/types/content.types";
 
 interface InfoCard {
   id: string;
@@ -11,29 +12,33 @@ interface InfoCard {
   anchor: string | null;
 }
 
-interface InfoCardsSectionProps {
-  cards: InfoCard[];
+interface InfoCardsSectionProps extends BaseSectionProps {
+  cards?: InfoCard[];
 }
 
-export function InfoCardsSection({ cards }: InfoCardsSectionProps) {
+export function InfoCardsSection({ cards, data }: InfoCardsSectionProps) {
+  const resolvedCards = ((cards?.length ?? 0) > 0 ? cards : (Array.isArray(data) ? data : [])) ?? [];
+  const activeCards = resolvedCards.filter((card) => card.is_active && card.title);
+
+  // WI-5: Return null for empty data instead of showing empty grid
+  if (activeCards.length === 0) {
+    return null;
+  }
+
   return (
     <section className="py-24 md:py-32 bg-background">
       <div className="max-w-7xl mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {cards.map((card) => {
-            if (!card.is_active || !card.title) return null;
-
-            return (
-              <div key={card.id} className="border border-border p-8 hover:border-champagne transition-colors group">
-                <h4 className="text-lg font-serif font-semibold text-primary mb-4 group-hover:text-champagne transition-colors">
-                  {card.title}
-                </h4>
-                {card.content && (
-                  <p className="text-charcoal/90 text-sm leading-relaxed">{card.content}</p>
-                )}
-              </div>
-            );
-          })}
+          {activeCards.map((card) => (
+            <div key={card.id} className="border border-border p-8 hover:border-champagne transition-colors group">
+              <h4 className="text-lg font-serif font-semibold text-primary mb-4 group-hover:text-champagne transition-colors">
+                {card.title}
+              </h4>
+              {card.content && (
+                <p className="text-charcoal/90 text-sm leading-relaxed">{card.content}</p>
+              )}
+            </div>
+          ))}
         </div>
       </div>
     </section>

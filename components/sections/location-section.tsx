@@ -1,3 +1,5 @@
+import type { BaseSectionProps } from "@/types/content.types";
+
 interface LocationData {
   id: string;
   business_name: string | null;
@@ -13,13 +15,15 @@ interface LocationData {
   longitude: number | null;
 }
 
-interface LocationSectionProps {
-  data: LocationData[];
+interface LocationSectionProps extends BaseSectionProps {
+  sectionData?: LocationData[] | null;
 }
 
-export function LocationSection({ data }: LocationSectionProps) {
-  const location = data[0];
+export function LocationSection({ data, sectionData }: LocationSectionProps) {
+  const dataArray = Array.isArray(data) ? (data as LocationData[]) : (sectionData ?? []);
+  const location = dataArray[0] ?? null;
 
+  // WI-5: Return null for empty data instead of showing shell message
   if (!location) {
     return null;
   }

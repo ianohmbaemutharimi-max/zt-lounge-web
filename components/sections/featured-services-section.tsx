@@ -1,15 +1,22 @@
+import type { BaseSectionProps } from "@/types/content.types";
+
 interface ServiceCardProps {
   title: string;
   description: string;
 }
 
-interface FeaturedServicesSectionProps {
-  heading?: string;
-  body?: string;
-  services: ServiceCardProps[];
+interface FeaturedServicesSectionProps extends BaseSectionProps {
+  services?: ServiceCardProps[];
 }
 
-export function FeaturedServicesSection({ heading, body, services }: FeaturedServicesSectionProps) {
+export function FeaturedServicesSection({ heading, body, services, data }: FeaturedServicesSectionProps) {
+  const resolvedServices = ((services?.length ?? 0) > 0 ? services : (Array.isArray(data) ? data : [])) ?? [];
+  
+  // WI-5: Return null for empty data instead of showing empty grid
+  if (resolvedServices.length === 0) {
+    return null;
+  }
+
   return (
     <section className="py-24 md:py-32 bg-background">
       <div className="max-w-7xl mx-auto px-4">
@@ -24,7 +31,7 @@ export function FeaturedServicesSection({ heading, body, services }: FeaturedSer
           </p>
         )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {services.map((service, index) => (
+          {resolvedServices.map((service, index) => (
             <div key={index} className="border border-border p-8 hover:border-champagne transition-colors group">
               <h4 className="text-lg font-serif font-semibold text-primary mb-4 group-hover:text-champagne transition-colors">
                 {service.title}

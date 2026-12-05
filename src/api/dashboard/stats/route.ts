@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { withAdminAuth } from "../../../lib/auth/server";
 
-export const GET = withAdminAuth(async (req: Request) => {
+export const GET = withAdminAuth(async () => {
   const supabase = await createClient();
 
   // --- Calculate today's date in the business timezone ---
@@ -25,7 +25,6 @@ export const GET = withAdminAuth(async (req: Request) => {
 
   // Calculate current date using Intl.DateTimeFormat (timezone-aware)
   const now = new Date();
-  const isoDate = now.toISOString().split("T")[0]; // UTC date for reference only
 
   // Use Intl.DateTimeFormat to get the calendar date in the business timezone
   const formatter = new Intl.DateTimeFormat("en-CA", {
@@ -35,7 +34,6 @@ export const GET = withAdminAuth(async (req: Request) => {
     day: "2-digit",
   });
   const [year, month, day] = formatter.format(now).split("/");
-  const businessDate = `${year}-${month}-${day}`;
 
   // Ensure proper formatting (Intl.DateTimeFormat en-CA gives YYYY-MM-DD)
   const businessDateISO = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;

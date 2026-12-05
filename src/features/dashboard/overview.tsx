@@ -2,9 +2,14 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 export default function DashboardOverview() {
+  // TODO: These state variables are populated but not yet rendered in the UI
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [kpis, setKPIs] = useState({ todayBookings: 0, totalCustomers: 0, activeServices: 0, pendingMessages: 0 });
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [recentBookings, setRecentBookings] = useState<{ id: string; booking_date: string; status: string; total_amount: number; created_at: string }[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [activity, setActivity] = useState<{ id: string; message: string; created_at: string }[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [notifications, setNotifications] = useState<{ id: string; message: string; }[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

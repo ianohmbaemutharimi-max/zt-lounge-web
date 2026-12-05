@@ -1,18 +1,26 @@
-import Image from "next/image";
-import Link from "next/link";
 import { getMembershipPlans } from "@/lib/repositories/pages.repository";
-import { MembershipPlan } from "@/types/content.types";
+import type { MembershipPlan } from "@/types/content.types";
+import type { BaseSectionProps } from "@/types/content.types";
 
-interface MembershipTeaserProps {
-  plans: MembershipPlan[];
+interface MembershipTeaserProps extends BaseSectionProps {
+  plans?: MembershipPlan[];
 }
 
-export function MembershipTeaser({ plans }: MembershipTeaserProps) {
-  if (plans.length === 0) {
+export async function MembershipTeaser({ plans, data }: MembershipTeaserProps) {
+  let resolvedPlans: MembershipPlan[] = [];
+  if (plans && plans.length > 0) {
+    resolvedPlans = plans;
+  } else if (Array.isArray(data)) {
+    resolvedPlans = data as MembershipPlan[];
+  } else {
+    resolvedPlans = await getMembershipPlans();
+  }
+
+  if (resolvedPlans.length === 0) {
     return null;
   }
 
-  const firstPlan = plans[0];
+  const firstPlan = resolvedPlans[0];
 
   return (
     <section className="py-24 md:py-32 bg-charcoal">
@@ -47,17 +55,6 @@ export function MembershipTeaser({ plans }: MembershipTeaserProps) {
                   <li>Discounts on services</li>
                 </ul>
               </div>
-            </div>
-          </div>
-          <div className="hidden lg:block relative z-0">
-            <div className="relative rounded-sm overflow-hidden border border-border/60 shadow-lg shadow-champagne/20">
-              <Image
-                src="/membership-banner.jpg"
-                alt="Membership benefits"
-                width={600}
-                height={300}
-                className="w-full h-48 object-cover object-center"
-              />
             </div>
           </div>
         </div>

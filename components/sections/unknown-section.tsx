@@ -1,6 +1,5 @@
 "use client";
 
-import type { EnrichedSection } from "@/types/content.types";
 import type { BaseSectionProps } from "@/types/content.types";
 
 interface UnknownSectionProps extends BaseSectionProps {

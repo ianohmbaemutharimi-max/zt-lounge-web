@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 import { MembershipPlan } from "@/types/content.types";
 
 interface MembershipDetailDialogProps {

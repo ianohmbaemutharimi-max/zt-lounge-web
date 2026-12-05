@@ -1,15 +1,12 @@
 import { getSharedContent } from "@/lib/repositories/shared-content.repository";
-import { createClient } from "@/lib/supabase/server";
-import { resolveMedia } from "@/lib/media/resolve-media";
+import { createCookieLessClient } from "@/lib/supabase/cookie-less";
 import { getPageConfig, getSectionsWithTypes } from "@/lib/repositories/sections.repository";
-import { getSectionComponent } from "@/lib/section-registry";
+import { loadSectionData } from "@/lib/repositories/section-data.repository";
 import type {
-  PageConfig,
   PageResolutionResult,
   SectionRenderInfo,
-  SectionTypeDef,
 } from "@/types/content.types";
-import type { ActivePage, MediaAsset, SharedContent } from "@/types/content.types";
+import type { ActivePage, MediaAsset, SectionType } from "@/types/content.types";
 
 /**
  * Resolves a page by slug: fetches the page, its sections enriched with type definitions,
@@ -19,7 +16,7 @@ import type { ActivePage, MediaAsset, SharedContent } from "@/types/content.type
  * fall back to UnknownSection.
  */
 export async function resolvePage(slug: string): Promise<PageResolutionResult> {
-  const supabase = await createClient();
+  const supabase = createCookieLessClient();
 
   // 1. Fetch the active page by slug
   const { data: page, error: pageError } = await supabase
@@ -58,7 +55,45 @@ export async function resolvePage(slug: string): Promise<PageResolutionResult> {
     if (slide.media_id && slide.media) mediaMap.set(slide.media_id, slide.media);
   });
 
-  // 6. Map sections to plain serializable render info (no component refs)
+  // 6. Load section data from source tables (hero_slides, info_cards, faqs, etc.)
+  const sectionTypeMap = new Map<string, SectionType>();
+  enrichedSections.forEach((s) => {
+    if (s.sectionType) {
+      sectionTypeMap.set(s.sectionType.key, {
+        key: s.sectionType.key,
+        label: s.sectionType.label,
+        renderer: s.sectionType.renderer,
+        scope_mode: s.sectionType.scope_mode as SectionType["scope_mode"],
+        source_table: s.sectionType.source_table,
+        scope_column: s.sectionType.scope_column,
+        page_flag: s.sectionType.page_flag,
+        default_config: s.sectionType.default_config,
+        is_active: s.sectionType.is_active,
+      });
+    }
+  });
+
+  const loadableSections = enrichedSections
+    .filter((s) => s.canRender)
+    .map((s) => ({
+      id: s.section.id,
+      section_type: s.section.section_type,
+      title: s.section.title,
+      content: s.section.content,
+    }));
+
+  const loadedData = await loadSectionData({
+    pageId: page.id,
+    sections: loadableSections,
+    sectionTypes: sectionTypeMap,
+  });
+
+  const dataBySectionId = new Map<string, unknown>();
+  loadedData.forEach((ld) => {
+    dataBySectionId.set(ld.sectionId, ld.data);
+  });
+
+  // 7. Map sections to plain serializable render info (no component refs)
   const sections: SectionRenderInfo[] = enrichedSections
     .filter((s) => s.canRender)
     .map((enriched) => {
@@ -71,6 +106,7 @@ export async function resolvePage(slug: string): Promise<PageResolutionResult> {
         media,
         config: enriched.section.config ?? {},
         anchor: enriched.section.anchor,
+        data: dataBySectionId.get(enriched.section.id) ?? null,
       };
     });
 

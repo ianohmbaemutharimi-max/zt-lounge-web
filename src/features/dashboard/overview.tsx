@@ -14,17 +14,23 @@ export default function DashboardOverview() {
       setLoading(true);
       try {
         const supabase = await createClient();
+        // WI-8: Query from split service card tables instead of legacy 'services' table
         const [
           { count: todayBookings },
           { count: totalCustomers },
-          { count: activeServices },
+          { count: navCount },
+          { count: infoCount },
+          { count: packageCount },
           { count: pendingMessages },
         ] = await Promise.all([
           supabase.from("bookings").select("*", { count: "exact", head: true }).eq("booking_date", new Date().toISOString().split("T")[0]),
           supabase.from("customers").select("*", { count: "exact", head: true }),
-          supabase.from("services").select("*", { count: "exact", head: true }).eq("is_active", true),
+          supabase.from("service_nav_cards").select("*", { count: "exact", head: true }).eq("is_active", true),
+          supabase.from("service_info_cards").select("*", { count: "exact", head: true }).eq("is_active", true),
+          supabase.from("service_package_cards").select("*", { count: "exact", head: true }).eq("is_active", true),
           supabase.from("contact_messages").select("*", { count: "exact", head: true }).eq("status", "new"),
         ]);
+        const activeServices = (navCount || 0) + (infoCount || 0) + (packageCount || 0);
 
         setKPIs({ todayBookings: todayBookings || 0, totalCustomers: totalCustomers || 0, activeServices: activeServices || 0, pendingMessages: pendingMessages || 0 });
 

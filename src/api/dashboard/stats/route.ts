@@ -70,15 +70,28 @@ export const GET = withAdminAuth(async (req: Request) => {
   }
 
   // --- Query 3: Active Services ---
+  // WI-8: Query from split service card tables instead of legacy 'services' table
   let activeServices = 0;
   try {
-    const { count, error } = await supabase
-      .from("services")
-      .select("*", { count: "exact", head: true })
-      .eq("is_active", true);
-
-    if (error) throw error;
-    activeServices = count || 0;
+    const [
+      { count: navCount },
+      { count: infoCount },
+      { count: packageCount },
+    ] = await Promise.all([
+      supabase
+        .from("service_nav_cards")
+        .select("*", { count: "exact", head: true })
+        .eq("is_active", true),
+      supabase
+        .from("service_info_cards")
+        .select("*", { count: "exact", head: true })
+        .eq("is_active", true),
+      supabase
+        .from("service_package_cards")
+        .select("*", { count: "exact", head: true })
+        .eq("is_active", true),
+    ]);
+    activeServices = (navCount || 0) + (infoCount || 0) + (packageCount || 0);
   } catch (err) {
     console.error("Error fetching active services:", err);
   }

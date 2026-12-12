@@ -1,5 +1,5 @@
-import { createClient } from "@/lib/supabase/server";
-import { mapLegacyHref } from "@/lib/utils/route-mapping";
+
+import { createCookieLessClient } from "@/lib/supabase/cookie-less";
 import {
   BusinessSettings,
   Branding,
@@ -8,7 +8,7 @@ import {
   HeroSlide,
   SharedContent,
 } from "@/types/content.types";
-import { resolveMedia } from "@/lib/media/resolve-media";
+import { resolveMediaForComponent } from "@/lib/media/resolve-media";
 
 interface QueryErrorInfo {
   query: string;
@@ -20,12 +20,8 @@ function logQueryError(info: QueryErrorInfo): void {
   console.error(`[shared-content.repository] Query failed: ${info.query} — ${info.message}`);
 }
 
-// Legacy HTML href → Next.js App Router route mapping
-// Re-exported from lib/utils/route-mapping for convenience.
-export { mapLegacyHref };
-
 export async function getSharedContent(): Promise<SharedContent> {
-  const supabase = await createClient();
+  const supabase = createCookieLessClient();
 
   // Fetch business settings (single record, RLS allows anon read)
   let businessSettings: BusinessSettings | null = null;
@@ -66,18 +62,19 @@ export async function getSharedContent(): Promise<SharedContent> {
     });
   }
 
-  // Fetch active nav cards (ordered by display_order)
+  // Fetch active nav_cards for navigation
+  // nav_cards.service_card_type_id -> card type, nav_cards.page_id -> page scope
   let navCardsRaw: NavCard[] = [];
   try {
     const { data, error } = await supabase
       .from("nav_cards")
-      .select("*")
+      .select("id, page_id, service_card_type_id, name, slug, description, tag, icon, href, media_id, alt_text, featured, is_active, display_order, image_url")
       .eq("is_active", true)
       .order("display_order", { ascending: true });
     if (error) {
       logQueryError({ query: "nav_cards", message: error.message });
     }
-    navCardsRaw = (data as NavCard[] ?? []) ?? [];
+    navCardsRaw = (data as NavCard[] | null) ?? [];
   } catch (err: unknown) {
     logQueryError({
       query: "nav_cards",
@@ -85,7 +82,58 @@ export async function getSharedContent(): Promise<SharedContent> {
     });
   }
 
-  // Fetch active hero slides
+  // Collect nav_card media_ids for resolution
+  const navMediaIds = new Set<string>();
+  (navCardsRaw ?? []).forEach((card) => {
+    if (card.media_id) navMediaIds.add(card.media_id);
+  });
+
+  // Resolve nav_card media
+  const navMediaMap = new Map<string, { public_url: string | null; alt_text: string | null } | null>();
+  if (navMediaIds.size > 0) {
+    try {
+      const { data: navMediaAssets, error } = await supabase
+        .from("media_assets")
+        .select("id, public_url, alt_text, is_active")
+        .in("id", Array.from(navMediaIds));
+      if (error) {
+        logQueryError({ query: "nav_cards_media", message: error.message });
+      }
+      (navMediaAssets ?? []).forEach((asset) => {
+        navMediaMap.set(asset.id, resolveMediaForComponent(asset as unknown as import("@/types/content.types").MediaAsset));
+      });
+    } catch (err: unknown) {
+      logQueryError({
+        query: "nav_cards_media",
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  // Build navigation items from nav_cards, resolving each card's media asset
+  const navigation: NavCard[] = (navCardsRaw ?? []).map((card) => {
+    const media = card.media_id ? (navMediaMap.get(card.media_id) ?? null) : null;
+    return {
+      id: card.id,
+      page_id: card.page_id,
+      service_card_type_id: card.service_card_type_id,
+      name: card.name,
+      slug: card.slug,
+      description: card.description,
+      tag: card.tag,
+      icon: card.icon,
+      href: card.href,
+      media_id: card.media_id,
+      alt_text: card.alt_text,
+      featured: card.featured ?? false,
+      is_active: card.is_active,
+      display_order: card.display_order,
+      image_url: card.image_url,
+      media,
+    };
+  });
+  // Hero slides are scoped by page_id — use the homepage as default scope
+  // since getSharedContent is called from layout (no specific page context)
   let heroSlidesRaw: HeroSlide[] = [];
   try {
     const { data, error } = await supabase
@@ -108,9 +156,6 @@ export async function getSharedContent(): Promise<SharedContent> {
   const mediaIds = new Set<string>();
   if (businessSettings?.logo_media_id) mediaIds.add(businessSettings.logo_media_id);
   if (businessSettings?.favicon_media_id) mediaIds.add(businessSettings.favicon_media_id);
-  (navCardsRaw ?? []).forEach((card) => {
-    if (card.media_id) mediaIds.add(card.media_id);
-  });
   (heroSlidesRaw ?? []).forEach((slide) => {
     if (slide.media_id) mediaIds.add(slide.media_id);
   });
@@ -121,8 +166,7 @@ export async function getSharedContent(): Promise<SharedContent> {
     try {
       const { data: mediaAssets, error } = await supabase
         .from("media_assets")
-        .select("*")
-        .eq("is_active", true)
+        .select("id, public_url, alt_text, is_active")
         .in("id", Array.from(mediaIds));
       if (error) {
         logQueryError({ query: "media_assets", message: error.message });
@@ -168,12 +212,18 @@ export async function getSharedContent(): Promise<SharedContent> {
   if (branding) {
     const primaryLogoAsset = brandingAssetsMap.get("Primary Logo");
     if (primaryLogoAsset?.media_id) {
-      logo = resolveMedia(mediaMap.get(primaryLogoAsset.media_id) ?? null);
+      const resolved = resolveMediaForComponent(mediaMap.get(primaryLogoAsset.media_id) ?? null);
+      if (resolved) {
+        logo = { ...(mediaMap.get(primaryLogoAsset.media_id) as MediaAsset), public_url: resolved.public_url };
+      }
     }
 
     // Fallback: try business_settings.logo_media_id
     if (!logo && businessSettings?.logo_media_id) {
-      logo = resolveMedia(mediaMap.get(businessSettings.logo_media_id) ?? null);
+      const resolved = resolveMediaForComponent(mediaMap.get(businessSettings.logo_media_id) ?? null);
+      if (resolved) {
+        logo = { ...(mediaMap.get(businessSettings.logo_media_id) as MediaAsset), public_url: resolved.public_url };
+      }
     }
   }
 
@@ -182,26 +232,33 @@ export async function getSharedContent(): Promise<SharedContent> {
   if (branding) {
     const faviconAsset = brandingAssetsMap.get("Favicon");
     if (faviconAsset?.media_id) {
-      favicon = resolveMedia(mediaMap.get(faviconAsset.media_id) ?? null);
+      const resolved = resolveMediaForComponent(mediaMap.get(faviconAsset.media_id) ?? null);
+      if (resolved) {
+        favicon = { ...(mediaMap.get(faviconAsset.media_id) as MediaAsset), public_url: resolved.public_url };
+      }
     }
 
     // Fallback: try business_settings.favicon_media_id
     if (!favicon && businessSettings?.favicon_media_id) {
-      favicon = resolveMedia(mediaMap.get(businessSettings.favicon_media_id) ?? null);
+      const resolved = resolveMediaForComponent(mediaMap.get(businessSettings.favicon_media_id) ?? null);
+      if (resolved) {
+        favicon = { ...(mediaMap.get(businessSettings.favicon_media_id) as MediaAsset), public_url: resolved.public_url };
+      }
     }
   }
 
-  // Resolve navigation card media
-  const navigation: NavCard[] = (navCardsRaw ?? []).map((card) => ({
-    ...card,
-    media: resolveMedia(mediaMap.get(card.media_id ?? "") ?? null),
-  }));
+  // Navigation is already built above from nav_cards (distinguishes card type vs service category)
 
   // Resolve hero slide media
-  const heroSlides: HeroSlide[] = (heroSlidesRaw ?? []).map((slide) => ({
-    ...slide,
-    media: resolveMedia(mediaMap.get(slide.media_id ?? "") ?? null),
-  }));
+  const heroSlides: HeroSlide[] = (heroSlidesRaw ?? []).map((slide) => {
+    const resolved = resolveMediaForComponent(mediaMap.get(slide.media_id ?? "") ?? null);
+    return {
+      ...slide,
+      media: resolved
+        ? { ...(mediaMap.get(slide.media_id ?? "") as MediaAsset), public_url: resolved.public_url }
+        : null,
+    };
+  });
 
   return {
     business: (businessSettings as BusinessSettings | null) ?? null,

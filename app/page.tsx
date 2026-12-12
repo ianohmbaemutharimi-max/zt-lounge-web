@@ -1,15 +1,22 @@
 import Link from "next/link";
 import { SectionRenderer } from "@/components/sections/section-renderer";
-import { getActivePagesWithSections } from "@/lib/repositories/pages.repository";
-import { getSharedContent } from "@/lib/repositories/shared-content.repository";
+import { resolvePage } from "@/lib/resolvers/page-resolver";
+import { generatePageMetadata } from "@/lib/metadata/generate-metadata";
+
+export async function generateMetadata() {
+  return await generatePageMetadata(
+    "home",
+    "ZT Lounge Meru | Premium Dining, VIP Cabins & Events",
+    "Premium dining, VIP cabins, lounge & bar, events, conference facilities, and grooming services in Meru."
+  );
+}
 
 export default async function Home() {
-  const [pagesWithSections, content] = await Promise.all([
-    getActivePagesWithSections(),
-    getSharedContent(),
-  ]);
+  // Resolve home page content using the canonical pipeline
+  const pageData = await resolvePage("home");
 
-  if (!pagesWithSections || pagesWithSections.length === 0) {
+  if (!pageData.page || !pageData.sections || pageData.sections.length === 0) {
+    // Fallback UI if no page data is found
     return (
       <main className="flex-1 pb-12">
         <section className="py-24 md:py-32 relative">
@@ -36,106 +43,10 @@ export default async function Home() {
     );
   }
 
-  // Get the home page sections
-  const homePageData = pagesWithSections.find((p) => p.page.slug === "home");
-
-  if (!homePageData) {
-    // Fallback - show experiences overview only
-    return (
-      <main className="flex-1 pb-12">
-        {/* Experiences Overview - using database pages */}
-        <section className="py-16 bg-background">
-          <div className="max-w-7xl mx-auto px-4">
-            <h3 className="text-3xl font-bold text-primary mb-8 text-center">Our Experiences</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {pagesWithSections.map((pageData) => {
-                const slug = pageData.page.slug;
-                const pageName = pageData.page.name;
-
-                // Map slugs to routes
-                const routeMap: Record<string, string> = {
-                  home: "/",
-                  restaurant: "/experiences/restaurant",
-                  lounge: "/experiences/lounge",
-                  vip: "/experiences/vip",
-                  events: "/business/events",
-                  conference: "/business/conference",
-                  "grooming-care": "/business/grooming-care",
-                  gallery: "/gallery",
-                  contact: "/contact",
-                };
-
-                const route = routeMap[slug] || "/";
-
-                return (
-                  <Link
-                    key={pageData.page.id}
-                    href={route}
-                    className="rounded-lg border border-border p-6 hover:border-primary transition-colors"
-                  >
-                    <h4 className="text-xl font-semibold text-primary mb-2">
-                      {pageName}
-                    </h4>
-                    <p className="text-text text-sm">
-                      {pageData.sections.length > 0 ? "View details" : "Experience page"}
-                    </p>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      </main>
-    );
-  }
-
   return (
     <main className="flex-1 pb-12">
-      {/* Homepage sections from database */}
-      <SectionRenderer sections={homePageData.sections} content={content} />
-
-      {/* Experiences Overview - using database pages */}
-      <section className="py-16 bg-background">
-        <div className="max-w-7xl mx-auto px-4">
-          <h3 className="text-3xl font-bold text-primary mb-8 text-center">Our Experiences</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {pagesWithSections.map((pageData) => {
-              const slug = pageData.page.slug;
-              const pageName = pageData.page.name;
-
-              // Map slugs to routes
-              const routeMap: Record<string, string> = {
-                home: "/",
-                restaurant: "/experiences/restaurant",
-                lounge: "/experiences/lounge",
-                vip: "/experiences/vip",
-                events: "/business/events",
-                conference: "/business/conference",
-                "grooming-care": "/business/grooming-care",
-                gallery: "/gallery",
-                contact: "/contact",
-              };
-
-              const route = routeMap[slug] || "/";
-
-              return (
-                <Link
-                  key={pageData.page.id}
-                  href={route}
-                  className="rounded-lg border border-border p-6 hover:border-primary transition-colors"
-                >
-                  <h4 className="text-xl font-semibold text-primary mb-2">
-                    {pageName}
-                  </h4>
-                  <p className="text-text text-sm">
-                    {pageData.sections.length > 0 ? "View details" : "Experience page"}
-                  </p>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* Render page content using the canonical sections pipeline */}
+      <SectionRenderer sections={pageData.sections} />
     </main>
   );
 }

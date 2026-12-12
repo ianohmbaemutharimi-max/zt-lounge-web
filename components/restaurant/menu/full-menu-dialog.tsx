@@ -1,4 +1,7 @@
-import { MenuItem, MENU_ITEMS } from "@/data/restaurant-menu";
+import { useState, useEffect } from "react";
+
+import type { MenuItem } from "@/types/content.types";
+import { getMenuItems } from "@/lib/repositories/pages.repository";
 import { MenuCategoryFilter } from "./menu-category-filter";
 import { MenuItemCard } from "./menu-item-card";
 
@@ -15,8 +18,17 @@ export function FullMenuDialog({
   onCategoryChange,
   onItemSelect,
 }: FullMenuDialogProps) {
-  const filteredItems = MENU_ITEMS.filter(
-    (item) => selectedCategory === "All" || item.category === selectedCategory
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+
+  useEffect(() => {
+    ;(async () => {
+      const items = await getMenuItems("7252fdaa-e6cb-4753-adc4-828178cba267");
+      setMenuItems(items);
+    })();
+  }, []);
+
+  const filteredItems = menuItems.filter(
+    (item) => selectedCategory === "All" || item.category_id === selectedCategory
   );
 
   return (

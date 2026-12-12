@@ -1,35 +1,40 @@
 "use client";
 
-import { MenuItem, MENU_ITEMS } from "@/data/restaurant-menu";
+import { getMenuItems } from "@/lib/repositories/pages.repository";
+import type { MenuItem } from "@/types/content.types";
 import { MenuItemCard } from "./menu-item-card";
 import { FullMenuDialog } from "./full-menu-dialog";
-import { MenuItemDetailDialog } from "./menu-item-detail-dialog";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface MenuSystemProps {
   initialCategory?: string;
 }
 
 export function MenuSystem({ initialCategory = "All" }: MenuSystemProps) {
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [, setMenuIsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [detailItem, setDetailItem] = useState<MenuItem | null>(null);
   const [fromPreview, setFromPreview] = useState(false);
 
+  useEffect(() => {
+    // Fetch menu items from database
+    ;(async () => {
+      const items = await getMenuItems("7252fdaa-e6cb-4753-adc4-828178cba267");
+      setMenuItems(items);
+    })();
+  }, []);
+
   const handleItemClick = (item: MenuItem, fromPreviewMode: boolean) => {
-    setDetailItem(item);
     setFromPreview(fromPreviewMode);
   };
 
   const handleDialogClose = () => {
-    setDetailItem(null);
     // If opened from the preview, close the full menu to return to the preview section
     // If opened from the full menu, keep the full menu open (detail closes, full menu stays)
     setMenuIsOpen(!fromPreview);
   };
 
-  // Preview: first 4 items as featured
-  const featuredItems = MENU_ITEMS.slice(0, 4);
+  const featuredItems = menuItems.slice(0, 4);
 
   return (
     <div>
@@ -57,12 +62,6 @@ export function MenuSystem({ initialCategory = "All" }: MenuSystemProps) {
         onClose={handleDialogClose}
         selectedCategory={selectedCategory}
         onCategoryChange={setSelectedCategory}
-      />
-
-      {/* Menu Item Detail Dialog */}
-      <MenuItemDetailDialog
-        onClose={handleDialogClose}
-        item={detailItem}
       />
     </div>
   );

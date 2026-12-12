@@ -1,0 +1,35 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": [
+    "node_modules",
+    ".next",
+    ".git",
+    "dist",
+    "build",
+    "coverage",
+    "test-results",
+    "docs/**"
+  ],
+  "entry": [
+    "app/**/*.{ts,tsx}",
+    "components/**/*.{ts,tsx}",
+    "lib/**/*.{ts,tsx}",
+    "supabase/**/*.{ts,tsx}",
+    "types/**/*.{ts,tsx}"
+  ],
+  "project": [
+    "app/**/*.{ts,tsx}",
+    "components/**/*.{ts,tsx}",
+    "lib/**/*.{ts,tsx}",
+    "supabase/**/*.{ts,tsx}",
+    "types/**/*.{ts,tsx}",
+    "package.json"
+  ],
+  "ignoreDependencies": [
+    "eslint",
+    "prettier",
+    "typescript",
+    "vitest",
+    "playwright"
+  ]
+}

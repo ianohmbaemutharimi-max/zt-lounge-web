@@ -1,8 +1,13 @@
 import { createCookieLessClient } from "@/lib/supabase/cookie-less";
+import { resolveMediaForComponent } from "@/lib/media/resolve-media";
 import {
   ActivePage,
+  CrossSellItem,
+  FAQ,
+  MenuItem,
   PageFeature,
   PageSection,
+  RoomLayout,
   SectionType,
   SectionRenderInfo,
   Promotion,
@@ -30,14 +35,14 @@ export async function getActivePagesWithSections(): Promise<{ page: ActivePage; 
   const pageIds = pages.map((p) => p.id);
   let sections: PageSection[] = [];
   const { data: sectionsData, error: sectionsError } = await supabase
-    .from("page_sections")
+    .from("sections")
     .select("id, page_id, section_type, title, content, display_order, is_active, config, anchor")
     .eq("is_active", true)
     .in("page_id", pageIds)
     .order("display_order", { ascending: true });
 
   if (sectionsError) {
-    console.error("[pages.repository] Failed to fetch page_sections:", sectionsError.message);
+    console.error("[pages.repository] Failed to fetch sections:", sectionsError.message);
   } else {
     sections = (sectionsData as PageSection[] | null) ?? [];
   }
@@ -246,6 +251,99 @@ export async function getPageFeatures(pageKey: string): Promise<PageFeature[]> {
     return [];
   }
   return features ?? [];
+}
+
+/** Get menu items for a specific page with resolved media. */
+export async function getMenuItems(pageId: string): Promise<MenuItem[]> {
+  const supabase = createCookieLessClient();
+  const { data: menuItems, error } = await supabase
+    .from("menu_items")
+    .select("*")
+    .eq("page_id", pageId)
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+  if (error) {
+    console.error("[pages.repository] Failed to fetch menu items:", error.message);
+    return [];
+  }
+
+  // Resolve media assets for menu items
+  const mediaIds = new Set<string>();
+  (menuItems ?? []).forEach((item) => {
+    if (item.media_id) mediaIds.add(item.media_id);
+  });
+
+  const mediaMap = new Map<string, { public_url: string | null; alt_text: string | null } | null>();
+  if (mediaIds.size > 0) {
+    try {
+      const { data: mediaAssets, error: mediaError } = await supabase
+        .from("media_assets")
+        .select("id, public_url, alt_text, is_active")
+        .in("id", Array.from(mediaIds));
+      if (!mediaError && mediaAssets) {
+        mediaAssets.forEach((asset) => {
+          const resolved = resolveMediaForComponent(asset as unknown as import("@/types/content.types").MediaAsset);
+          mediaMap.set(asset.id, resolved ?? { public_url: null, alt_text: null });
+        });
+      }
+    } catch (err: unknown) {
+      console.error("[pages.repository] Failed to fetch menu item media:", err);
+    }
+  }
+
+  // Attach resolved media to each menu item
+  return (menuItems ?? []).map((item) => ({
+    ...item,
+    media: item.media_id ? (mediaMap.get(item.media_id) ?? null) : null,
+  } as MenuItem));
+}
+
+/** Get cross-sell items for a source page. */
+export async function getCrossSellItems(sourcePageId: string): Promise<CrossSellItem[]> {
+  const supabase = createCookieLessClient();
+  const { data: items, error } = await supabase
+    .from("cross_sell_items")
+    .select("*")
+    .eq("source_page_id", sourcePageId)
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+  if (error) {
+    console.error("[pages.repository] Failed to fetch cross-sell items:", error.message);
+    return [];
+  }
+  return items ?? [];
+}
+
+/** Get FAQs for a specific page. */
+export async function getFaqs(pageId: string): Promise<FAQ[]> {
+  const supabase = createCookieLessClient();
+  const { data: faqs, error } = await supabase
+    .from("faqs")
+    .select("*")
+    .eq("page_id", pageId)
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+  if (error) {
+    console.error("[pages.repository] Failed to fetch FAQs:", error.message);
+    return [];
+  }
+  return faqs ?? [];
+}
+
+/** Get room layouts for a specific page. */
+export async function getRoomLayouts(pageId: string): Promise<RoomLayout[]> {
+  const supabase = createCookieLessClient();
+  const { data: layouts, error } = await supabase
+    .from("room_layouts")
+    .select("*")
+    .eq("page_id", pageId)
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+  if (error) {
+    console.error("[pages.repository] Failed to fetch room layouts:", error.message);
+    return [];
+  }
+  return layouts ?? [];
 }
 
 

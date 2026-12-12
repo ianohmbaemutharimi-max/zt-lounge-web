@@ -1,26 +1,15 @@
 import Image from "next/image";
+import type { BaseSectionProps } from "@/types/content.types";
+import type { PageSection } from "@/types/content.types";
+import type { CrossSellItem } from "@/types/content.types";
 
-interface CrossSellItem {
-  id: string;
-  source_page_id: string;
-  target_page_id: string;
-  title: string;
-  description: string | null;
-  href: string | null;
-  media_id: string | null;
-  alt_text: string | null;
-  display_order: number;
-  is_active: boolean;
-  resolved_media_url?: string | null;
-  resolved_media_alt?: string | null;
+interface CrossSellSectionProps extends BaseSectionProps {
+  items?: CrossSellItem[];
 }
 
-interface CrossSellSectionProps {
-  items: CrossSellItem[];
-}
-
-export function CrossSellSection({ items }: CrossSellSectionProps) {
-  const activeItems = items.filter((i) => i.is_active);
+export function CrossSellSection({ items, data, section }: CrossSellSectionProps & { section?: PageSection }) {
+  const resolvedItems = ((items?.length ?? 0) > 0 ? items : (Array.isArray(data) ? data : [])) ?? [];
+  const activeItems = resolvedItems.filter((i) => i.is_active);
 
   if (activeItems.length === 0) {
     return null;
@@ -29,7 +18,7 @@ export function CrossSellSection({ items }: CrossSellSectionProps) {
   const item = activeItems[0];
 
   return (
-    <section className="py-16 md:py-24 bg-primary text-primary-foreground rounded-lg overflow-none">
+    <section className="py-16 md:py-24 bg-primary text-primary-foreground rounded-lg overflow-none" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row gap-8 items-center">
         {item.resolved_media_url ? (
           <Image src={item.resolved_media_url} alt={item.resolved_media_alt ?? item.alt_text ?? "Cross-sell"} width={200} height={120} className="w-48 h-32 md:w-64 md:h-40 object-cover rounded-lg" />

@@ -163,7 +163,7 @@ if (!wiFilter || wiFilter === '5') {
   console.log('▶ WI-5: Empty sections return null');
   try {
     const pages = await query('website_pages', 'id,slug', { is_active: 'true' });
-    const sections = await query('page_sections', 'id,page_id,section_type', { is_active: 'true' });
+    const sections = await query('sections', 'id,page_id,section_type', { is_active: 'true' });
     const sectionTypes = await query('section_types', 'key,source_table');
     const sourceTableMap = {};
     sectionTypes.forEach(st => { if (st.source_table) sourceTableMap[st.key] = st.source_table; });

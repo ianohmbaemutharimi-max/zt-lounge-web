@@ -10,7 +10,7 @@ export function SectionRenderer({ sections }: { sections: SectionRenderInfo[] })
   return (
     <>
       {visibleSections.map((s) => {
-        const Component = getSectionComponent(s.key);
+        const Component = getSectionComponent(s.section.section_type);
         return (
           <Component
             key={s.section.id}
@@ -18,6 +18,7 @@ export function SectionRenderer({ sections }: { sections: SectionRenderInfo[] })
             media={s.media}
             config={s.config}
             anchor={s.anchor}
+            data={s.data}
           />
         );
       })}

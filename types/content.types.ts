@@ -8,6 +8,54 @@ export interface PageFeature {
   display_order: number;
   is_active: boolean;
 }
+
+export interface CrossSellItem {
+  id: string;
+  source_page_id: string;
+  target_page_id: string;
+  title: string;
+  description: string | null;
+  cta_text: string | null;
+  target_url: string | null;
+  display_order: number | null;
+  is_active: boolean | null;
+}
+
+export interface FAQ {
+  id: string;
+  page_id: string;
+  question: string;
+  answer: string;
+  is_active: boolean;
+  display_order: number;
+}
+
+export interface MenuItem {
+  id: string;
+  page_id: string;
+  name: string;
+  description: string | null;
+  price: number | null;
+  display_order: number | null;
+  is_active: boolean | null;
+  is_featured: boolean | null;
+  media_id: string | null;
+  category_id: string | null;
+  media?: MediaAsset | null;
+}
+
+export interface RoomLayout {
+  id: string;
+  page_id: string;
+  layout_name: string;
+  capacity_min: number | null;
+  capacity_max: number | null;
+  description: string | null;
+  icon_class: string | null;
+  display_order: number | null;
+  is_active: boolean | null;
+}
+
 export interface BusinessSettings {
   id: string;
   business_name: string | null;
@@ -37,6 +85,7 @@ export interface BusinessSettings {
   logo_url: string | null;
   resolved_logo_url: string | null;
   resolved_favicon_url: string | null;
+  footer_blurb: string | null;
 }
 
 export interface Branding {
@@ -57,24 +106,47 @@ export interface Branding {
   version: string | null;
 }
 
+/**
+ * MediaAsset represents a record from the media_assets database table.
+ *
+ * NOTE: `public_url` is NOT a database column — it is computed at runtime by
+ * resolveMedia(). It is included here as an optional field for convenience
+ * when components already have a resolved media object.
+ */
 export interface MediaAsset {
   id: string;
-  public_url: string;
-  alt_text: string | null;
-  mime_type: string | null;
-  media_type: string | null;
+  content_hash: string | null;
+  public_url: string | null;
   file_name: string | null;
-  is_active: boolean;
+  file_size: number | null;
+  mime_type: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by: string | null;
+  updated_by: string | null;
+  alt_text: string | null;
+  media_type: string | null;
   category: string | null;
   page_id: string | null;
+  is_active: boolean;
+  display_id: number | null;
   width: number | null;
   height: number | null;
+}
+
+/**
+ * ResolvedMediaAsset combines database media metadata with the runtime-computed
+ * public URL. Use this type when passing media to components that need the URL.
+ */
+export interface ResolvedMediaAsset {
+  media: MediaAsset;
+  public_url: string;
+  error: string | null;
 }
 
 export interface NavCard {
   id: string;
   page_id: string;
-  category_id: string | null;
   service_card_type_id: string;
   name: string;
   slug: string;
@@ -88,6 +160,106 @@ export interface NavCard {
   is_active: boolean;
   display_order: number;
   image_url: string | null;
+  media: { public_url: string | null; alt_text: string | null } | null;
+}
+
+export interface InfoCard {
+  id: string;
+  page_id: string;
+  service_card_type_id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  tag: string | null;
+  icon: string | null;
+  media_id: string | null;
+  alt_text: string | null;
+  featured: boolean;
+  is_active: boolean;
+  display_order: number;
+  image_url: string | null;
+  media: { public_url: string | null; alt_text: string | null } | null;
+}
+
+export interface PackageCard {
+  id: string;
+  page_id: string;
+  service_card_type_id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  tag: string | null;
+  icon: string | null;
+  media_id: string | null;
+  alt_text: string | null;
+  featured: boolean;
+  is_active: boolean;
+  display_order: number;
+  image_url: string | null;
+  media: { public_url: string | null; alt_text: string | null } | null;
+}
+
+/** Service card type from service_card_types table (distinguished from service_category via section_types.source_table). */
+export interface ServiceCardType {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  media_id: string | null;
+  display_order: number;
+  is_active: boolean;
+}
+
+/** Service category from service_categories table. */
+export interface ServiceCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  media_id: string | null;
+  display_order: number;
+  is_active: boolean;
+}
+
+/** Junction table linking service categories to card types */
+export interface ServiceCategoryCardType {
+  id: string;
+  service_category_id: string;
+  service_card_type_id: string;
+  display_order: number;
+  is_active: boolean;
+}
+
+/** Section content selection configuration */
+export interface SectionContentSelection {
+  id: string;
+  page_section_id: string;
+  service_category_id: string | null;
+  service_card_type_id: string | null;
+  display_order: number;
+  is_active: boolean;
+}
+
+/** Individual service from services table, linked to category and/or card type. */
+export interface Service {
+  id: string;
+  service_category_id: string | null;
+  service_card_type_id: string | null;
+  name: string;
+  description: string | null;
+  price: number | string | null;
+  media_id: string | null;
+  display_order: number;
+  is_active: boolean;
+}
+
+/** Branding asset linking branding to media_assets (logo, favicon, etc.). */
+export interface BrandingAsset {
+  id: string;
+  branding_id: string;
+  media_id: string | null;
+  name: string;
+  is_active: boolean;
 }
 
 export interface HeroSlide {
@@ -113,6 +285,7 @@ export interface ActivePage {
   slug: string;
   is_active: boolean;
   service_cards_enabled?: boolean;
+  service_packages_enabled?: boolean;
 }
 
 export interface PageSectionWithType {
@@ -152,6 +325,20 @@ export interface SectionType {
   page_flag: string | null;
   default_config: Record<string, unknown>;
   is_active: boolean;
+}
+
+export interface Promotion {
+  id: string;
+  page_id: string | null;
+  title: string;
+  description: string | null;
+  badge: string | null;
+  cta_text: string | null;
+  cta_link: string | null;
+  display_order: number;
+  is_active: boolean;
+  show_on_homepage: boolean;
+  media_id: string | null;
 }
 
 export interface MembershipPlan {
@@ -293,6 +480,63 @@ export interface SectionRenderInfo {
   media: MediaAsset | null;
   config: Record<string, unknown>;
   anchor: string | null;
+  /** Data loaded from the section's source_table (or inline title/content). */
+  data: unknown;
+}
+
+/**
+ * Base props that SectionRenderer passes to every section component.
+ * All section component interfaces should extend this to accept the
+ * mapped props (heading, body, imageSrc, cards, items, etc.) without
+ * TypeScript excess-property errors.
+ */
+export interface BaseSectionProps {
+  section?: PageSection;
+  media?: MediaAsset | null;
+  config?: Record<string, unknown>;
+  anchor?: string | null;
+  data?: unknown;
+  /** Mapped content fields */
+  heading?: string;
+  body?: string;
+  imageSrc?: string;
+  imageAlt?: string;
+  ctaText?: string;
+  ctaLink?: string;
+  cards?: unknown[];
+  items?: unknown[];
+  services?: unknown[];
+  promotions?: unknown[];
+}
+
+export interface ServiceSectionData {
+  categories: Array<{
+    category: {
+      id: string;
+      name: string;
+      slug: string;
+      description: string | null;
+      media_id: string | null;
+      display_order: number;
+      is_active: boolean;
+    };
+    services: Array<{
+      service: {
+        id: string;
+        service_category_id: string | null;
+        service_card_type_id: string | null;
+        name: string;
+        description: string | null;
+        price: number | string | null;
+        media_id: string | null;
+        display_order: number;
+        is_active: boolean;
+      };
+      navCards: NavCard[];
+      infoCards: InfoCard[];
+      packageCards: PackageCard[];
+    }>;
+  }>;
 }
 
 /**

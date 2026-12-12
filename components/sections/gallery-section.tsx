@@ -1,4 +1,6 @@
 import Image from "next/image";
+import type { BaseSectionProps } from "@/types/content.types";
+import type { PageSection } from "@/types/content.types";
 
 interface GalleryItem {
   id: string;
@@ -13,25 +15,29 @@ interface GalleryItem {
   resolved_media_alt?: string | null;
 }
 
-interface GallerySectionProps {
-  items: GalleryItem[];
+interface GallerySectionProps extends BaseSectionProps {
+  items?: GalleryItem[];
 }
 
-export function GallerySection({ items }: GallerySectionProps) {
-  const activeItems = items.filter((i) => i.is_active);
+export function GallerySection({ items, data, section }: GallerySectionProps & { section?: PageSection }) {
+  const resolvedItems = ((items?.length ?? 0) > 0 ? items : (Array.isArray(data) ? data : [])) ?? [];
+  const activeItems = resolvedItems.filter((i) => i.is_active);
 
   if (activeItems.length === 0) {
     return null;
   }
 
+  // Exactly four distinct images per gallery section per PHASE 4 requirement
+  const displayItems = activeItems.slice(0, 4);
+
   return (
-    <section className="py-24 md:py-32 bg-background">
+    <section className="py-24 md:py-32 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-7xl mx-auto px-4">
         <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-12 text-center tracking-tight">
           Gallery
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {activeItems.map((item) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {displayItems.map((item) => (
             <div key={item.id} className="relative rounded-sm overflow-none shadow-sm aspect-[4/3] group">
               {item.resolved_media_url ? (
                 <Image
@@ -48,6 +54,12 @@ export function GallerySection({ items }: GallerySectionProps) {
               )}
             </div>
           ))}
+          {/* Fill remaining slots up to 4 if fewer images available */}
+          {displayItems.length < 4 && (
+            <div className="relative rounded-sm overflow-none shadow-sm aspect-[4/3] flex items-center justify-center">
+              <span className="text-charcoal/30 text-sm">No additional images</span>
+            </div>
+          )}
         </div>
       </div>
     </section>

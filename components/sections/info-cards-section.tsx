@@ -1,5 +1,6 @@
 
 import type { BaseSectionProps } from "@/types/content.types";
+import Image from "next/image";
 
 interface InfoCard {
   id: string;
@@ -10,6 +11,12 @@ interface InfoCard {
   is_active: boolean;
   config: Record<string, unknown>;
   anchor: string | null;
+  media_id: string | null;
+  media?: {
+    public_url: string | null;
+    alt_text: string | null;
+  } | null;
+  image_url: string | null;
 }
 
 interface InfoCardsSectionProps extends BaseSectionProps {
@@ -31,6 +38,17 @@ export function InfoCardsSection({ cards, data }: InfoCardsSectionProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {activeCards.map((card) => (
             <div key={card.id} className="border border-border p-8 hover:border-champagne transition-colors group">
+              {card.media?.public_url && (
+                <div className="relative aspect-[4/3] mb-6 overflow-hidden rounded-lg border border-border/60">
+                  <Image
+                    src={card.media.public_url}
+                    alt={card.media.alt_text ?? card.title ?? "Info card image"}
+                    width={400}
+                    height={300}
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+              )}
               <h4 className="text-lg font-serif font-semibold text-primary mb-4 group-hover:text-champagne transition-colors">
                 {card.title}
               </h4>

@@ -1,23 +1,43 @@
 import { MediaAsset } from "@/types/content.types";
 
-const ALLOWED_MEDIA_HOST = "jczwilrysvnhcjzjztbi.supabase.co";
+/**
+ * Typed result of media resolution. Distinguishes database media metadata
+ * from runtime-computed URL information.
+ */
+export interface MediaResolutionResult {
+  media: MediaAsset | null;
+  publicUrl: string | null;
+  error: string | null;
+}
 
 /**
  * Resolves a media asset record to a validated public URL.
- * Returns null if the asset is missing, inactive, or has an invalid/disallowed URL.
+ * Returns a resolution result containing the media metadata, computed URL,
+ * and any error information.
+ *
+ * Never silently returns null — always provides error context.
  */
-export function resolveMedia(media: MediaAsset | null): MediaAsset | null {
-  if (!media) return null;
-  if (!media.is_active) return null;
+export function resolveMedia(media: MediaAsset | null): MediaResolutionResult {
+  if (!media) {
+    return { media: null, publicUrl: null, error: "Media asset is null" };
+  }
+
+  if (!media.is_active) {
+    return { media, publicUrl: null, error: "Media asset is not active" };
+  }
+
+  if (!media.public_url) {
+    return { media, publicUrl: null, error: "Media asset has no public_url" };
+  }
 
   try {
-    const url = new URL(media.public_url);
-    if (url.hostname !== ALLOWED_MEDIA_HOST) {
-      return null;
-    }
-    return media;
-  } catch {
-    return null;
+    // Validate the URL
+    new URL(media.public_url);
+
+    return { media, publicUrl: media.public_url, error: null };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    return { media, publicUrl: null, error: `URL validation failed: ${message}` };
   }
 }
 
@@ -26,7 +46,7 @@ export function resolveMedia(media: MediaAsset | null): MediaAsset | null {
  */
 export function resolveMediaUrl(media: MediaAsset | null): string | null {
   const resolved = resolveMedia(media);
-  return resolved?.public_url ?? null;
+  return resolved.publicUrl;
 }
 
 /**
@@ -37,4 +57,21 @@ export function resolveMediaAltText(
   fallback: string = "Image"
 ): string {
   return media?.alt_text ?? fallback;
+}
+
+/**
+ * Returns a resolved media object (database metadata + computed URL) or null.
+ * This is the legacy-compatible wrapper for components expecting
+ * { public_url: string | null; alt_text: string | null } | null.
+ */
+export function resolveMediaForComponent(media: MediaAsset | null): {
+  public_url: string | null;
+  alt_text: string | null;
+} | null {
+  const result = resolveMedia(media);
+  if (!result.media || !result.publicUrl) return null;
+  return {
+    public_url: result.publicUrl,
+    alt_text: result.media.alt_text ?? null,
+  };
 }

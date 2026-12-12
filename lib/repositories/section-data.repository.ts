@@ -1,6 +1,8 @@
+
 import { createCookieLessClient } from "@/lib/supabase/cookie-less";
 import { SectionType } from "@/types/content.types";
-import { resolveMedia } from "@/lib/media/resolve-media";
+import { resolveMediaForComponent } from "@/lib/media/resolve-media";
+import { getServiceHierarchyData } from "./service-hierarchy.repository";
 
 interface LoadedSectionData {
   sectionId: string;
@@ -19,7 +21,122 @@ interface LoadedSectionData {
  *
  * Batches queries: one query per distinct source_table per page.
  * Resolves media_id -> media_assets.public_url via resolveMedia().
+ * 
+ * Updated MediaAsset type to properly handle nullable public_url field.
  */
+export interface ServiceSectionData {
+  categories: Array<{
+    category: {
+      id: string;
+      name: string;
+      slug: string;
+      description: string | null;
+      media_id: string | null;
+      display_order: number;
+      is_active: boolean;
+    };
+    services: Array<{
+      service: {
+        id: string;
+        service_category_id: string | null;
+        service_card_type_id: string | null;
+        name: string;
+        description: string | null;
+        price: number | string | null;
+        media_id: string | null;
+        display_order: number;
+        is_active: boolean;
+      };
+      navCards: Array<{
+        id: string;
+        page_id: string;
+        service_card_type_id: string;
+        name: string;
+        slug: string;
+        description: string | null;
+        tag: string | null;
+        icon: string | null;
+        href: string;
+        media_id: string | null;
+        alt_text: string | null;
+        featured: boolean;
+        is_active: boolean;
+        display_order: number;
+        image_url: string | null;
+        media: { public_url: string | null; alt_text: string | null } | null;
+      }>;
+      infoCards: Array<{
+        id: string;
+        page_id: string;
+        service_card_type_id: string;
+        name: string;
+        slug: string;
+        description: string | null;
+        tag: string | null;
+        icon: string | null;
+        media_id: string | null;
+        alt_text: string | null;
+        featured: boolean;
+        is_active: boolean;
+        display_order: number;
+        image_url: string | null;
+        media: { public_url: string | null; alt_text: string | null } | null;
+      }>;
+      packageCards: Array<{
+        id: string;
+        page_id: string;
+        service_card_type_id: string;
+        name: string;
+        slug: string;
+        description: string | null;
+        tag: string | null;
+        icon: string | null;
+        media_id: string | null;
+        alt_text: string | null;
+        featured: boolean;
+        is_active: boolean;
+        display_order: number;
+        image_url: string | null;
+        media: { public_url: string | null; alt_text: string | null } | null;
+      }>;
+    }>;
+  }>;
+}
+
+export async function loadServiceSectionData(pageId: string): Promise<ServiceSectionData> {
+  const hierarchy = await getServiceHierarchyData(pageId);
+  
+  return {
+    categories: hierarchy.categories.map(cat => ({
+      category: {
+        id: cat.category.id,
+        name: cat.category.name,
+        slug: cat.category.slug,
+        description: cat.category.description,
+        media_id: cat.category.media_id,
+        display_order: cat.category.display_order,
+        is_active: cat.category.is_active,
+      },
+      services: cat.services.map(service => ({
+        service: {
+          id: service.service.id,
+          service_category_id: service.service.service_category_id,
+          service_card_type_id: service.service.service_card_type_id,
+          name: service.service.name,
+          description: service.service.description,
+          price: service.service.price,
+          media_id: service.service.media_id,
+          display_order: service.service.display_order,
+          is_active: service.service.is_active,
+        },
+        navCards: service.navCards,
+        infoCards: service.infoCards,
+        packageCards: service.packageCards,
+      })),
+    })),
+  };
+}
+
 export async function loadSectionData({
   pageId,
   sections,
@@ -64,6 +181,7 @@ export async function loadSectionData({
     media_id?: string | null;
     display_order?: number;
     is_active?: boolean;
+    [key: string]: unknown;
   }
 
   const tableData = new Map<string, DbRow[]>();
@@ -84,20 +202,18 @@ export async function loadSectionData({
     // Schema is known from migrations; filter on is_active directly.
     query = query.eq("is_active", true);
 
-    // WI-1: Gallery central page shows ALL items with show_in_gallery_page=true
-    // regardless of page_id; other pages stay scoped by page_id
     if (tableName === "gallery") {
-      // Gallery page (895685c3-cb2f-44a1-8416-2e9c9995298f) shows all items with show_in_gallery_page=true
-      // Other pages filter by their page_id
-      const isGalleryPage = pageId === "895685c3-cb2f-44a1-8416-2e9c9995298f";
-      if (isGalleryPage) {
-        query = query.eq("show_in_gallery_page", true);
-      } else if (scopeMode === "column" && scopeColumn) {
-        query = query.eq(scopeColumn, pageId);
-      }
-    } else if (scopeMode === "column" && scopeColumn) {
-      query = query.eq(scopeColumn, pageId);
-    }
+  // Gallery page: fetch items with show_in_gallery_page=true via scope_column (page_id)
+  // Other pages filter by their page_id from scope_column
+  if (scopeMode === "column" && scopeColumn) {
+    query = query.eq(scopeColumn, pageId);
+  } else {
+    // Fallback: show all items with show_in_gallery_page=true
+    query = query.eq("show_in_gallery_page", true);
+  }
+} else if (scopeMode === "column" && scopeColumn) {
+  query = query.eq(scopeColumn, pageId);
+}
 
     const orderedQuery = query.order("display_order", { ascending: true });
 
@@ -125,8 +241,8 @@ export async function loadSectionData({
 
     if (!mediaError && mediaAssets) {
       for (const asset of mediaAssets) {
-        const resolved = resolveMedia(asset as unknown as import("@/types/content.types").MediaAsset);
-        mediaMap.set(asset.id, { public_url: resolved?.public_url ?? null, alt_text: resolved?.alt_text ?? null });
+        const resolved = resolveMediaForComponent(asset as unknown as import("@/types/content.types").MediaAsset);
+        mediaMap.set(asset.id, resolved ?? { public_url: null, alt_text: null });
       }
     }
   }
@@ -151,13 +267,13 @@ export async function loadSectionData({
 
     const rows = tableData.get(st.source_table) ?? [];
     const rowsWithMedia = rows.map((row: DbRow) => {
-      const rowCopy = { ...row };
+      const rowCopy = { ...row } as Record<string, unknown>;
       const mediaId = row.media_id;
       if (mediaId && typeof mediaId === "string") {
         const media = mediaMap.get(mediaId);
         if (media) {
-          (rowCopy as Record<string, unknown>).resolved_media_url = media.public_url;
-          (rowCopy as Record<string, unknown>).resolved_media_alt = media.alt_text;
+          rowCopy.resolved_media_url = media.public_url;
+          rowCopy.resolved_media_alt = media.alt_text;
         }
       }
       return rowCopy;

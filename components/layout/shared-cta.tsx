@@ -13,7 +13,9 @@ export function SharedCta({ content }: SharedCtaProps) {
   return (
     <section className="px-6 py-16 bg-primary text-primary-foreground">
       <div className="max-w-7xl mx-auto text-center">
-        <h2 className="text-3xl font-bold mb-4">Visit ZT Lounge</h2>
+        <h2 className="text-3xl font-bold mb-4">
+              {content.branding?.brand_name ?? "Visit ZT Lounge"}
+            </h2>
         <p className="text-lg mb-8 opacity-90">
           Experience premium dining, VIP cabins, lounge & bar, events, conference facilities, and grooming services.
         </p>

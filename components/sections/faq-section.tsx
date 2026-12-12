@@ -1,25 +1,29 @@
-interface FaqItem {
-  id: string;
-  page_id: string;
-  question: string;
-  answer: string;
-  display_order: number;
-  is_active: boolean;
+import type { BaseSectionProps } from "@/types/content.types";
+import type { PageSection } from "@/types/content.types";
+import type { FAQ } from "@/types/content.types";
+
+interface FaqSectionProps extends BaseSectionProps {
+  items?: FAQ[];
 }
 
-interface FaqSectionProps {
-  items: FaqItem[];
-}
-
-export function FaqSection({ items }: FaqSectionProps) {
-  const activeItems = items.filter((i) => i.is_active);
+export function FaqSection({ items, data, section }: FaqSectionProps & { section?: PageSection }) {
+  const resolvedItems = ((items?.length ?? 0) > 0 ? items : (Array.isArray(data) ? data : [])) ?? [];
+  const activeItems = resolvedItems.filter((i) => i.is_active);
 
   if (activeItems.length === 0) {
-    return null;
+    // Render a minimal placeholder so the section wrapper has non-zero height.
+    // The section is registered as active in the DB; we just have no FAQ rows yet.
+    return (
+      <section className="py-16 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0} aria-label="Frequently Asked Questions">
+        <div className="max-w-7xl mx-auto px-4 text-center text-muted-foreground text-sm">
+          No FAQs available at this time.
+        </div>
+      </section>
+    );
   }
 
   return (
-    <section className="py-24 md:py-32 bg-background">
+    <section className="py-24 md:py-32 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-7xl mx-auto px-4">
         <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-12 text-center tracking-tight">
           Frequently Asked Questions

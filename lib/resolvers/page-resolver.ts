@@ -1,3 +1,4 @@
+
 import { getSharedContent } from "@/lib/repositories/shared-content.repository";
 import { createCookieLessClient } from "@/lib/supabase/cookie-less";
 import { getPageConfig, getSectionsWithTypes } from "@/lib/repositories/sections.repository";
@@ -5,9 +6,11 @@ import { loadSectionData } from "@/lib/repositories/section-data.repository";
 import type {
   PageResolutionResult,
   SectionRenderInfo,
+  PageConfig,
+  EnrichedSection,
+  SharedContent,
 } from "@/types/content.types";
 import type { ActivePage, MediaAsset, SectionType } from "@/types/content.types";
-
 /**
  * Resolves a page by slug: fetches the page, its sections enriched with type definitions,
  * page config, shared content, and maps sections to their render components.
@@ -19,14 +22,27 @@ export async function resolvePage(slug: string): Promise<PageResolutionResult> {
   const supabase = createCookieLessClient();
 
   // 1. Fetch the active page by slug
-  const { data: page, error: pageError } = await supabase
-    .from("website_pages")
-    .select("id, name, slug, is_active, service_cards_enabled, service_packages_enabled")
-    .eq("slug", slug)
-    .eq("is_active", true)
-    .single();
+  let page: ActivePage | null = null;
 
-  if (pageError || !page) {
+  try {
+    const { data, error } = await supabase
+      .from("website_pages")
+      .select("id, name, slug, is_active, service_cards_enabled, service_packages_enabled")
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .single();
+
+    if (error) {
+      console.error(`[resolvePage] Page fetch error for slug "${slug}":`, error.message);
+    } else {
+      page = data as ActivePage;
+    }
+  } catch (err) {
+    console.error(`[resolvePage] Page fetch exception for slug "${slug}":`, err instanceof Error ? err.message : String(err));
+  }
+
+  // If page not found, return early with empty results
+  if (!page) {
     return {
       page: null,
       config: null,
@@ -36,24 +52,65 @@ export async function resolvePage(slug: string): Promise<PageResolutionResult> {
   }
 
   // 2. Fetch page config (route_path, nav_group, footer_groups, etc.)
-  const config = await getPageConfig(slug);
+  let config: PageConfig | null = null;
+  try {
+    config = await getPageConfig(slug);
+  } catch (err) {
+    console.error("[resolvePage] Error fetching page config:", err);
+    config = { route_path: slug, nav_group: null, nav_order: 0, show_in_nav: false, footer_groups: [], footer_order: 0 };
+  }
 
   // 3. Fetch sections enriched with types and permission checks
-  const enrichedSections = await getSectionsWithTypes(page.id, page as ActivePage);
+  let enrichedSections: EnrichedSection[] = [];
+  try {
+    enrichedSections = await getSectionsWithTypes(page.id, page);
+  } catch (err) {
+    console.error("[resolvePage] Error fetching sections:", err);
+    enrichedSections = [];
+  }
 
   // 4. Fetch shared content for media resolution
-  const shared = await getSharedContent();
+  let shared: SharedContent = {
+    business: null,
+    branding: null,
+    logo: null,
+    favicon: null,
+    navigation: [],
+    heroSlides: [],
+  };
+  try {
+    shared = await getSharedContent();
+  } catch (err) {
+    console.error("[resolvePage] Error fetching shared content:", err);
+  }
 
   // 5. Build media map from shared content assets
   const mediaMap = new Map<string, MediaAsset>();
   if (shared.logo) mediaMap.set(shared.logo.id, shared.logo);
   if (shared.favicon) mediaMap.set(shared.favicon.id, shared.favicon);
+  // Collect media IDs from navigation cards and hero slides for real resolution
+  const navMediaIds = new Set<string>();
   (shared.navigation ?? []).forEach((card) => {
-    if (card.media_id) mediaMap.set(card.media_id, { id: card.media_id, public_url: "", alt_text: null, is_active: true } as unknown as MediaAsset);
+    if (card.media_id) navMediaIds.add(card.media_id);
   });
   (shared.heroSlides ?? []).forEach((slide) => {
-    if (slide.media_id && slide.media) mediaMap.set(slide.media_id, slide.media);
+    if (slide.media_id) navMediaIds.add(slide.media_id);
   });
+
+  // Fetch real media records for navigation card and hero slide media IDs
+  if (navMediaIds.size > 0) {
+    try {
+      const { data: navMediaAssets } = await supabase
+        .from("media_assets")
+        .select("id, public_url, alt_text, is_active")
+        .in("id", Array.from(navMediaIds));
+      (navMediaAssets ?? []).forEach((asset) => {
+        mediaMap.set(asset.id, asset as unknown as MediaAsset);
+      });
+    } catch (err: unknown) {
+      console.error("[page-resolver] Failed to fetch nav/hero media assets:", err);
+    }
+  }
 
   // 6. Load section data from source tables (hero_slides, info_cards, faqs, etc.)
   const sectionTypeMap = new Map<string, SectionType>();

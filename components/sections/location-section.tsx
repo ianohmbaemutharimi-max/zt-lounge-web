@@ -1,4 +1,5 @@
 import type { BaseSectionProps } from "@/types/content.types";
+import type { PageSection } from "@/types/content.types";
 
 interface LocationData {
   id: string;
@@ -19,7 +20,7 @@ interface LocationSectionProps extends BaseSectionProps {
   sectionData?: LocationData[] | null;
 }
 
-export function LocationSection({ data, sectionData }: LocationSectionProps) {
+export function LocationSection({ data, sectionData, section }: LocationSectionProps & { section?: PageSection }) {
   const dataArray = Array.isArray(data) ? (data as LocationData[]) : (sectionData ?? []);
   const location = dataArray[0] ?? null;
 
@@ -29,7 +30,7 @@ export function LocationSection({ data, sectionData }: LocationSectionProps) {
   }
 
   return (
-    <section className="py-24 md:py-32 bg-background">
+    <section className="py-24 md:py-32 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-7xl mx-auto px-4">
         <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-8 text-center tracking-tight">
           Location &amp; Map

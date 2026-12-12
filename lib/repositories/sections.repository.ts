@@ -1,5 +1,7 @@
-import { createClient } from "@/lib/supabase/server";
+
+import { createCookieLessClient } from "@/lib/supabase/cookie-less";
 import type {
+  NavTreeItem,
   ActivePage,
   EnrichedSection,
   PageConfig,
@@ -8,9 +10,9 @@ import type {
 import type { PageSection } from "@/types/content.types";
 
 export async function getSectionsByPage(pageId: string): Promise<PageSection[]> {
-  const supabase = await createClient();
+  const supabase = createCookieLessClient();
   const { data, error } = await supabase
-    .from("page_sections")
+    .from("sections")
     .select(
       "id, page_id, section_type, title, content, display_order, is_active, config, anchor",
     )
@@ -19,7 +21,7 @@ export async function getSectionsByPage(pageId: string): Promise<PageSection[]> 
     .order("display_order", { ascending: true });
 
   if (error) {
-    console.error("[sections.repository] Failed to fetch page_sections:", error.message);
+    console.error("[sections.repository] Failed to fetch sections:", error.message);
     return [];
   }
   return (data as PageSection[] ?? []).map((s) => ({ ...s, config: s.config ?? {} }));
@@ -27,7 +29,7 @@ export async function getSectionsByPage(pageId: string): Promise<PageSection[]> 
 
 export async function getSectionTypeDefs(keys: string[]): Promise<SectionTypeDef[]> {
   if (!keys || keys.length === 0) return [];
-  const supabase = await createClient();
+  const supabase = createCookieLessClient();
   const { data, error } = await supabase
     .from("section_types")
     .select(
@@ -65,7 +67,7 @@ export function enrichSectionsWithTypes(
 }
 
 export async function getPageConfig(slug: string): Promise<PageConfig | null> {
-  const supabase = await createClient();
+  const supabase = createCookieLessClient();
   const { data, error } = await supabase
     .from("website_pages")
     .select("route_path, nav_group, nav_order, show_in_nav, footer_groups, footer_order, is_active")
@@ -88,21 +90,18 @@ export async function getPageConfig(slug: string): Promise<PageConfig | null> {
   };
 }
 
-export async function getNavTree(): Promise<{
-  groups: Record<string, { name: string; items: PageConfig[] }>;
-  topLevel: PageConfig[];
-}> {
-  const supabase = await createClient();
+export async function getNavTree(): Promise<NavTreeItem[]> {
+  const supabase = createCookieLessClient();
   const { data, error } = await supabase
     .from("website_pages")
-    .select("name, slug, route_path, nav_group, nav_order, show_in_nav, footer_groups, footer_order, is_active")
+    .select("name, slug, route_path, nav_group, nav_order, show_in_nav, is_active")
     .eq("is_active", true)
     .eq("show_in_nav", true)
     .order("nav_group", { ascending: true })
     .order("nav_order", { ascending: true });
 
   if (error || !data) {
-    return { groups: {}, topLevel: [] };
+    return [];
   }
 
   const pages = data as Array<{
@@ -112,39 +111,32 @@ export async function getNavTree(): Promise<{
     nav_group: string | null;
     nav_order: number | null;
     show_in_nav: boolean;
-    footer_groups: string[] | null;
-    footer_order: number | null;
+    is_active: boolean;
   }>;
 
-  const groups: Record<string, { name: string; items: PageConfig[] }> = {};
-  const topLevel: PageConfig[] = [];
+  // Build nav items, filtering out invalid destinations
+  const navItems: NavTreeItem[] = [];
+  const seenRoutePaths = new Set<string>();
 
   for (const page of pages) {
-    const config: PageConfig = {
-      route_path: page.route_path ?? "",
-      nav_group: page.nav_group,
-      nav_order: page.nav_order ?? 0,
-      show_in_nav: true,
-      footer_groups: Array.isArray(page.footer_groups) ? (page.footer_groups as string[]) : [],
-      footer_order: page.footer_order ?? 0,
-    };
+    const routePath = page.route_path ?? "";
+    if (!routePath || seenRoutePaths.has(routePath)) continue;
+    seenRoutePaths.add(routePath);
 
-    if (page.nav_group) {
-      if (!groups[page.nav_group]) {
-        groups[page.nav_group] = { name: page.nav_group, items: [] };
-      }
-      groups[page.nav_group].items.push(config);
-    } else {
-      topLevel.push(config);
-    }
+    navItems.push({
+      routePath,
+      label: page.name,
+      showInNav: page.show_in_nav,
+      children: [],
+      navOrder: page.nav_order ?? 0,
+      navGroup: page.nav_group ?? undefined,
+    });
   }
 
-  for (const groupName of Object.keys(groups)) {
-    groups[groupName].items.sort((a, b) => a.nav_order - b.nav_order);
-  }
-  topLevel.sort((a, b) => a.nav_order - b.nav_order);
+  // Sort by nav_order, then alphabetically as fallback
+  navItems.sort((a, b) => a.navOrder - b.navOrder || a.label.localeCompare(b.label));
 
-  return { groups, topLevel };
+  return navItems;
 }
 
 export async function getSectionsWithTypes(pageId: string, page: ActivePage | null): Promise<EnrichedSection[]> {
@@ -154,3 +146,49 @@ export async function getSectionsWithTypes(pageId: string, page: ActivePage | nu
   const sectionTypes = await getSectionTypeDefs(sectionTypeKeys);
   return enrichSectionsWithTypes(sections, sectionTypes, page);
 }
+
+export async function getPageContent(pageSlug: string): Promise<{
+  pageConfig: PageConfig | null;
+  enrichedSections: EnrichedSection[];
+}> {
+  const supabase = createCookieLessClient();
+  
+  // Get page config from slug
+  const { data: pageData, error: pageError } = await supabase
+    .from("website_pages")
+    .select("id, name, slug, route_path, nav_group, nav_order, show_in_nav, footer_groups, footer_order, is_active")
+    .eq("slug", pageSlug)
+    .eq("is_active", true)
+    .single();
+
+  if (pageError || !pageData) {
+    console.error("[sections.repository] Failed to fetch page config:", pageError?.message ?? "page not found");
+    return { pageConfig: null, enrichedSections: [] };
+  }
+
+  const pageConfig: PageConfig = {
+    route_path: pageData.route_path ?? "",
+    nav_group: pageData.nav_group ?? null,
+    nav_order: pageData.nav_order ?? 0,
+    show_in_nav: Boolean(pageData.show_in_nav),
+    footer_groups: Array.isArray(pageData.footer_groups) ? (pageData.footer_groups as string[]) : [],
+    footer_order: pageData.footer_order ?? 0,
+  };
+
+  // Get sections for this page
+  const sections = await getSectionsByPage(pageData.id);
+  if (sections.length === 0) {
+    return { pageConfig, enrichedSections: [] };
+  }
+
+  // Get section type definitions
+  const sectionTypeKeys = [...new Set(sections.map((s) => s.section_type))];
+  const sectionTypes = await getSectionTypeDefs(sectionTypeKeys);
+
+  // Enrich sections with type definitions
+  const enrichedSections = enrichSectionsWithTypes(sections, sectionTypes, null); // No page-specific permissions for now
+
+  return { pageConfig, enrichedSections };
+}
+
+

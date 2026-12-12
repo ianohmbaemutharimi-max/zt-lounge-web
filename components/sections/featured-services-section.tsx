@@ -1,4 +1,5 @@
 import type { BaseSectionProps } from "@/types/content.types";
+import type { PageSection } from "@/types/content.types";
 
 interface ServiceCardProps {
   title: string;
@@ -9,7 +10,7 @@ interface FeaturedServicesSectionProps extends BaseSectionProps {
   services?: ServiceCardProps[];
 }
 
-export function FeaturedServicesSection({ heading, body, services, data }: FeaturedServicesSectionProps) {
+export function FeaturedServicesSection({ heading, body, services, data, section }: FeaturedServicesSectionProps & { section?: PageSection }) {
   const resolvedServices = ((services?.length ?? 0) > 0 ? services : (Array.isArray(data) ? data : [])) ?? [];
   
   // WI-5: Return null for empty data instead of showing empty grid
@@ -18,7 +19,7 @@ export function FeaturedServicesSection({ heading, body, services, data }: Featu
   }
 
   return (
-    <section className="py-24 md:py-32 bg-background">
+    <section className="py-24 md:py-32 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-7xl mx-auto px-4">
         {heading && (
           <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-6 text-center tracking-tight">

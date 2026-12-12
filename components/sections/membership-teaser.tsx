@@ -1,12 +1,13 @@
 import { getMembershipPlans } from "@/lib/repositories/pages.repository";
 import type { MembershipPlan } from "@/types/content.types";
 import type { BaseSectionProps } from "@/types/content.types";
+import type { PageSection } from "@/types/content.types";
 
 interface MembershipTeaserProps extends BaseSectionProps {
   plans?: MembershipPlan[];
 }
 
-export async function MembershipTeaser({ plans, data }: MembershipTeaserProps) {
+export async function MembershipTeaser({ plans, data, section }: MembershipTeaserProps & { section?: PageSection }) {
   let resolvedPlans: MembershipPlan[] = [];
   if (plans && plans.length > 0) {
     resolvedPlans = plans;
@@ -23,7 +24,7 @@ export async function MembershipTeaser({ plans, data }: MembershipTeaserProps) {
   const firstPlan = resolvedPlans[0];
 
   return (
-    <section className="py-24 md:py-32 bg-charcoal">
+    <section className="py-24 md:py-32 bg-charcoal" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-7xl mx-auto px-4">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="relative z-10">

@@ -1,15 +1,17 @@
 import Image from "next/image";
+import type { BaseSectionProps } from "@/types/content.types";
+import type { PageSection } from "@/types/content.types";
 
-interface IntroductionSectionProps {
-  heading?: string;
-  body?: string;
-  imageSrc?: string;
-  imageAlt?: string;
-}
+export function IntroductionSection({ heading, body, imageSrc, imageAlt, data, section }: BaseSectionProps & { section?: PageSection }) {
+  // For inline scope_mode, data = { title, content } from page_sections
+  if (data && !heading && !body) {
+    const d = data as { title?: string | null; content?: string | null };
+    heading = heading ?? d.title ?? undefined;
+    body = body ?? d.content ?? undefined;
+  }
 
-export function IntroductionSection({ heading, body, imageSrc, imageAlt }: IntroductionSectionProps) {
   return (
-    <section className="py-24 md:py-32 bg-background">
+    <section className="py-24 md:py-32 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-7xl mx-auto px-4">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div>

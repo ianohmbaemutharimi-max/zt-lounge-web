@@ -10,7 +10,11 @@
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "test:architecture": "dependency-cruiser",
+    "test:unused": "knip",
+    "test:all": "pnpm test:architecture && pnpm test:unused && pnpm test && pnpm test:e2e",
+    "quality:check": "pnpm type-check && pnpm lint && pnpm test:all"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.0",
@@ -36,6 +40,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jsdom": "^25.0.0",
+    "knip": "^6.55.0",
     "prettier": "^3.5.0",
     "prettier-plugin-tailwindcss": "^0.6.10",
     "tailwindcss": "4.3.3",

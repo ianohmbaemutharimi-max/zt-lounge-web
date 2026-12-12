@@ -1,14 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
-import { SharedContent } from "@/types/content.types";
+import { getSharedContent } from "@/lib/repositories/shared-content.repository";
+import type { SharedContent, BaseSectionProps } from "@/types/content.types";
 
-interface ContactCtaSectionProps {
-  content: SharedContent | null;
-  imageSrc?: string;
-  imageAlt?: string;
+interface ContactCtaSectionProps extends BaseSectionProps {
+  content?: SharedContent | null;
 }
 
-export function ContactCtaSection({ content, imageSrc, imageAlt }: ContactCtaSectionProps) {
+export async function ContactCtaSection({ content: contentProp, imageSrc, imageAlt }: ContactCtaSectionProps) {
+  const content = contentProp ?? (await getSharedContent());
   const business = content?.business ?? null;
   const address = business?.address ?? "Meru, Kenya";
 

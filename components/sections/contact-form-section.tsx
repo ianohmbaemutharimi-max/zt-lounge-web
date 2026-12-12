@@ -1,8 +1,7 @@
-"use client";
-
 import { getSharedContent } from "@/lib/repositories/shared-content.repository";
+import type { PageSection } from "@/types/content.types";
 
-export async function ContactFormSection() {
+export async function ContactFormSection({ section }: { section?: PageSection }) {
   const shared = await getSharedContent();
   const business = shared.business;
 
@@ -11,7 +10,7 @@ export async function ContactFormSection() {
   const email = business?.email || "";
 
   return (
-    <section className="py-24 md:py-32 bg-background">
+    <section className="py-24 md:py-32 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-2xl mx-auto px-4">
         <h2 className="text-3xl font-bold text-primary mb-8 text-center">
           Contact Us

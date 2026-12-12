@@ -1,4 +1,5 @@
-import { MembershipPlan } from "@/types/content.types";
+import type { MembershipPlan } from "@/types/content.types";
+import type { BaseSectionProps } from "@/types/content.types";
 
 interface MembershipBenefit {
   id: string;
@@ -8,7 +9,7 @@ interface MembershipBenefit {
   is_active: boolean;
 }
 
-interface MembershipSectionProps {
+interface MembershipSectionProps extends BaseSectionProps {
   items: ({ benefits?: MembershipBenefit[] } & MembershipPlan)[];
 }
 

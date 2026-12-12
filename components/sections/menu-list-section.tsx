@@ -1,29 +1,13 @@
 import Image from "next/image";
 import type { BaseSectionProps } from "@/types/content.types";
-
-interface MenuItem {
-  id: string;
-  page_id: string;
-  category_id: string | null;
-  service_card_type_id: string;
-  name: string;
-  description: string | null;
-  tag: string | null;
-  icon: string | null;
-  href: string;
-  media_id: string | null;
-  alt_text: string | null;
-  featured: boolean;
-  is_active: boolean;
-  display_order: number;
-  image_url: string | null;
-}
+import type { PageSection } from "@/types/content.types";
+import type { MenuItem } from "@/types/content.types";
 
 interface MenuListSectionProps extends BaseSectionProps {
   items?: MenuItem[];
 }
 
-export function MenuListSection({ items, data }: MenuListSectionProps) {
+export function MenuListSection({ items, data, section }: MenuListSectionProps & { section?: PageSection }) {
   const resolvedItems = ((items?.length ?? 0) > 0 ? items : (Array.isArray(data) ? data : [])) ?? [];
   const activeItems = resolvedItems.filter((item) => item.is_active);
 
@@ -33,7 +17,7 @@ export function MenuListSection({ items, data }: MenuListSectionProps) {
   }
 
   return (
-    <section className="py-24 md:py-32 bg-background">
+    <section className="py-24 md:py-32 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-7xl mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {activeItems.map((item) => (

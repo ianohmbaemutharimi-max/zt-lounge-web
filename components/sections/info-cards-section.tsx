@@ -1,5 +1,6 @@
 
 import type { BaseSectionProps } from "@/types/content.types";
+import type { PageSection } from "@/types/content.types";
 import Image from "next/image";
 
 interface InfoCard {
@@ -21,9 +22,10 @@ interface InfoCard {
 
 interface InfoCardsSectionProps extends BaseSectionProps {
   cards?: InfoCard[];
+  section?: PageSection;
 }
 
-export function InfoCardsSection({ cards, data }: InfoCardsSectionProps) {
+export function InfoCardsSection({ cards, data, section }: InfoCardsSectionProps) {
   const resolvedCards = ((cards?.length ?? 0) > 0 ? cards : (Array.isArray(data) ? data : [])) ?? [];
   const activeCards = resolvedCards.filter((card) => card.is_active && card.title);
 
@@ -33,11 +35,11 @@ export function InfoCardsSection({ cards, data }: InfoCardsSectionProps) {
   }
 
   return (
-    <section className="py-24 md:py-32 bg-background">
+    <section className="py-24 md:py-40 lg:py-48 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-7xl mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {activeCards.map((card) => (
-            <div key={card.id} className="border border-border p-8 hover:border-champagne transition-colors group">
+            <div key={card.id} className="border border-border p-8 hover:border-champagne transition-colors group relative overflow-hidden">
               {card.media?.public_url && (
                 <div className="relative aspect-[4/3] mb-6 overflow-hidden rounded-lg border border-border/60">
                   <Image
@@ -45,7 +47,7 @@ export function InfoCardsSection({ cards, data }: InfoCardsSectionProps) {
                     alt={card.media.alt_text ?? card.title ?? "Info card image"}
                     width={400}
                     height={300}
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>
               )}
@@ -53,7 +55,7 @@ export function InfoCardsSection({ cards, data }: InfoCardsSectionProps) {
                 {card.title}
               </h4>
               {card.content && (
-                <p className="text-charcoal/90 text-sm leading-relaxed">{card.content}</p>
+                <p className="text-charcoal/90 text-sm leading-relaxed mb-6">{card.content}</p>
               )}
             </div>
           ))}

@@ -1,0 +1,140 @@
+# ZT Lounge Design System
+
+## Brand Palette
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| Primary Ink | `#171916` | Headings, body text, charcoal elements |
+| Secondary Ink | `#292D28` | Subdued text, secondary elements |
+| Main Background | `#FBF9F5` | Page backgrounds, light surfaces |
+| Alternative Background | `#F4F1EA` | Alternative sections, subtle variation |
+| Champagne Accent | `#C6A875` | Primary actions, links, accents |
+
+## Design Direction
+
+**Premium Hospitality** — Cinematic editorial layouts, contemporary luxury, strong photography, elegant typography, sophisticated spacing, clear visual hierarchy, high-quality responsive layouts, subtle motion and transitions, conversion-focused calls to action.
+
+## Design Principles
+
+- No generic AI-looking interfaces
+- No arbitrary colors or inconsistent spacing
+- No unnecessary gradients, shadows or decorative elements
+- No excessive rounded cards
+- No weak typography hierarchy
+- No mobile layout overflow
+- Every interactive element must have proper states
+- Respect accessibility and reduced-motion preferences
+
+## Typography System
+
+| Role | Font | Sizes |
+|------|------|-------|
+| Headings | Cormorant Garamond (serif) | clamp(3rem, 8vw, 7rem) down to clamp(1.25rem, 2vw, 1.875rem) |
+| Body | DM Sans (sans-serif) | Base 1rem with line-height 1.5 |
+| Monospace | DM Mono | Base scale |
+
+### Font Weights
+- light: 300
+- regular: 400
+- medium: 500
+- semibold: 600
+- bold: 700
+
+### Letter Spacing
+- tight: -0.02em (headings)
+- normal: 0em
+- wide: 0.05em
+- wider: 0.1em
+
+## Spacing System
+
+| Token | Value |
+|-------|-------|
+| 7xl | 96px |
+| 8xl | 128px |
+| 9xl | 160px |
+| 10xl | 192px |
+| 11xl | 224px |
+| 12xl | 256px |
+| 13xl | 288px |
+| 14xl | 320px |
+| 15xl | 352px |
+| 16xl | 384px |
+
+## Animation System
+
+| Property | Value |
+|----------|-------|
+| Duration | 150ms, 200ms, 250ms, 300ms, 400ms, 500ms, 600ms, 700ms |
+| Ease-out | cubic-bezier(0.4, 0, 0.2, 1) |
+| Custom | cubic-bezier(0.32, 0.72, 0, 1) |
+
+### Keyframes
+- **fadeUp**: opacity 0→1, translateY(24px)→0
+- **fadeIn**: opacity 0→1
+- **scaleIn**: opacity 0→1, scale(0.95)→1
+- **slideLeft**: opacity 0→1, translateX(-32px)→0
+- **shimmer**: background position -200%→200%
+
+## Responsive Breakpoints
+
+| Token | Value |
+|-------|-------|
+| 3xs | 320px |
+| 2xs | 375px |
+| xs | 390px |
+| sm | 640px |
+| md | 768px |
+| lg | 1024px |
+| xl | 1280px |
+| 2xl | 1440px |
+| 3xl | 1920px |
+| 4xl | 2560px |
+
+## Component Variants
+
+### Button
+- Variants: default (champagne), outline, ghost
+- Sizes: sm, default, lg
+- Features: uppercase letter spacing, shadow effects, hover animations
+
+### Card
+- Variants: default, elevated, borderless, glass
+- Padding: none, sm, default, lg, xl
+
+### Link
+- Variants: default, primary, secondary, underline, ghost
+- Sizes: sm, default, lg
+
+### Heading
+- Variants: display, xl, lg, md, sm, xs
+- Colors: default, champagne, secondary, muted, inverse
+
+### Badge
+- Variants: default, secondary, outline, ghost, champagne, charcoal
+- Sizes: sm, default, lg
+
+## Container System
+
+- Max Width: 1440px
+- Responsive Padding:
+  - < 640px: 1rem
+  - 640px-1024px: 1.5rem
+  - 1024px-1280px: 2rem
+  - > 1280px: 3rem
+
+## Supabase Pipeline Architecture
+
+```
+Supabase database → repository/API → data mapping → components → browser DOM
+```
+
+**Mandatory rules:**
+- Supabase remains the single source of truth
+- No hardcoded production content
+- No fake service records or pricing
+- No duplicate content sources
+- No direct browser database queries bypassing established architecture
+- No unapproved database migrations
+- Design layer consumes existing data contracts
+- All existing Next.js routes and components preserved

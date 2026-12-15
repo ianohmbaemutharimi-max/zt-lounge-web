@@ -40,6 +40,7 @@ export async function getSharedContent(): Promise<SharedContent> {
       query: "business_settings",
       message: err instanceof Error ? err.message : String(err),
     });
+    // Use null default on error — do not collapse entire shared content
   }
 
   // Fetch active branding
@@ -60,6 +61,7 @@ export async function getSharedContent(): Promise<SharedContent> {
       query: "branding",
       message: err instanceof Error ? err.message : String(err),
     });
+    // Use null default on error — do not collapse entire shared content
   }
 
   // Fetch active nav_cards for navigation
@@ -80,6 +82,8 @@ export async function getSharedContent(): Promise<SharedContent> {
       query: "nav_cards",
       message: err instanceof Error ? err.message : String(err),
     });
+    // Use empty array default on error — do not collapse entire shared content
+    navCardsRaw = [];
   }
 
   // Collect nav_card media_ids for resolution
@@ -107,6 +111,7 @@ export async function getSharedContent(): Promise<SharedContent> {
         query: "nav_cards_media",
         message: err instanceof Error ? err.message : String(err),
       });
+      // Use empty map default on error
     }
   }
 
@@ -150,39 +155,12 @@ export async function getSharedContent(): Promise<SharedContent> {
       query: "hero_slides",
       message: err instanceof Error ? err.message : String(err),
     });
-  }
-
-  // Collect all media_ids that need resolution
-  const mediaIds = new Set<string>();
-  if (businessSettings?.logo_media_id) mediaIds.add(businessSettings.logo_media_id);
-  if (businessSettings?.favicon_media_id) mediaIds.add(businessSettings.favicon_media_id);
-  (heroSlidesRaw ?? []).forEach((slide) => {
-    if (slide.media_id) mediaIds.add(slide.media_id);
-  });
-
-  // Fetch media assets in a single query
-  const mediaMap = new Map<string, MediaAsset>();
-  if (mediaIds.size > 0) {
-    try {
-      const { data: mediaAssets, error } = await supabase
-        .from("media_assets")
-        .select("id, public_url, alt_text, is_active")
-        .in("id", Array.from(mediaIds));
-      if (error) {
-        logQueryError({ query: "media_assets", message: error.message });
-      }
-      (mediaAssets ?? []).forEach((asset) => {
-        mediaMap.set(asset.id, asset as MediaAsset);
-      });
-    } catch (err: unknown) {
-      logQueryError({
-        query: "media_assets",
-        message: err instanceof Error ? err.message : String(err),
-      });
-    }
+    // Use empty array default on error — do not collapse entire shared content
+    heroSlidesRaw = [];
   }
 
   // Fetch branding_assets once (deduplicated — serves both logo and favicon)
+  // Moved before mediaIds collection so their media_ids are included in mediaMap
   const brandingAssetsMap = new Map<string, { media_id: string | null; name: string }>();
   if (branding) {
     try {
@@ -202,6 +180,40 @@ export async function getSharedContent(): Promise<SharedContent> {
     } catch (err: unknown) {
       logQueryError({
         query: "branding_assets",
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  // Collect all media_ids that need resolution
+  const mediaIds = new Set<string>();
+  if (businessSettings?.logo_media_id) mediaIds.add(businessSettings.logo_media_id);
+  if (businessSettings?.favicon_media_id) mediaIds.add(businessSettings.favicon_media_id);
+  (heroSlidesRaw ?? []).forEach((slide) => {
+    if (slide.media_id) mediaIds.add(slide.media_id);
+  });
+  // Add branding_assets media_ids so the logo media is included in mediaMap
+  brandingAssetsMap.forEach((ba) => {
+    if (ba.media_id) mediaIds.add(ba.media_id);
+  });
+
+  // Fetch media assets in a single query
+  const mediaMap = new Map<string, MediaAsset>();
+  if (mediaIds.size > 0) {
+    try {
+      const { data: mediaAssets, error } = await supabase
+        .from("media_assets")
+        .select("id, public_url, alt_text, is_active")
+        .in("id", Array.from(mediaIds));
+      if (error) {
+        logQueryError({ query: "media_assets", message: error.message });
+      }
+      (mediaAssets ?? []).forEach((asset) => {
+        mediaMap.set(asset.id, asset as MediaAsset);
+      });
+    } catch (err: unknown) {
+      logQueryError({
+        query: "media_assets",
         message: err instanceof Error ? err.message : String(err),
       });
     }

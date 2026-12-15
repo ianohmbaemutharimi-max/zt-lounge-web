@@ -3,6 +3,7 @@ import { SectionRenderer } from "@/components/sections/section-renderer";
 import { resolvePage } from "@/lib/resolvers/page-resolver";
 import { generatePageMetadata } from "@/lib/metadata/generate-metadata";
 
+
 export async function generateMetadata() {
   return await generatePageMetadata(
     "home",
@@ -46,7 +47,7 @@ export default async function Home() {
   return (
     <main className="flex-1 pb-12">
       {/* Render page content using the canonical sections pipeline */}
-      <SectionRenderer sections={pageData.sections} />
+      <SectionRenderer sections={pageData.sections} page={pageData.page} />
     </main>
   );
 }

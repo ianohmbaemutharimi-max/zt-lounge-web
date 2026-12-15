@@ -1,0 +1,14 @@
+﻿
+Mode   Length Name                             
+----   ------ ----                             
+d--h--        .git                             
+d-----        blobs                            
+d-----        zt-lounge-admin                  
+d-----        zt-lounge-web                    
+-a---- 694    dev.log                          
+-a---- 6264   ZT_LOUNGE_PHASE_2_VERIFICATION.md
+-a---- 72     ZT_LOUNGE_PHASE_3_FINDINGS.md    
+-a---- 1084   ZT_LOUNGE_PHASE_3_PROGRESS.md    
+
+
+

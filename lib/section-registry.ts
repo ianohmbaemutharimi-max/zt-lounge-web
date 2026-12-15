@@ -49,12 +49,17 @@ interface SectionRegistryEntry {
  * section_types table (see AUDIT_REPORT.md § Section Registry).
  */
 export const sectionRegistry: Record<string, SectionRegistryEntry> = {
-  // --- inline scope (title/content only) ---
+  // --- column scope (page_id-scoped source table) ---
+  // `hero` is column-scoped on `hero_slides` (scope_column = page_id), so the
+  // resolver supplies its rows through `data`. HeroSection narrows that array
+  // itself via mapHeroSlides().
   hero: {
     component: HeroSection,
-    requiredProps: ["config"],
-    optionalProps: [],
+    requiredProps: ["data"],
+    optionalProps: ["section", "media", "config", "anchor"],
   },
+
+  // --- inline scope (title/content only) ---
   about: {
     component: IntroductionSection,
     requiredProps: ["title", "content"],

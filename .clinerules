@@ -1,0 +1,60 @@
+# ZT Lounge Cline Design Rules
+
+## Brand Identity
+- Primary ink: `#171916`
+- Secondary ink: `#292D28`
+- Main background: `#FBF9F5`
+- Alternative background: `#F4F1EA`
+- Champagne accent: `#C6A875`
+
+## Design Direction
+Premium hospitality, cinematic editorial, refined typography, intentional whitespace, strong photography, elegant transitions, responsive layouts.
+
+## Mandatory Rules
+- No generic AI-looking interfaces
+- No arbitrary colors or inconsistent spacing
+- No unnecessary gradients, shadows or decorative elements
+- No excessive rounded cards
+- No weak typography hierarchy
+- No mobile layout overflow
+- Every interactive element must have proper states
+- Respect accessibility and reduced-motion preferences
+
+## Supabase Pipeline (MANDATORY)
+```
+Supabase database → repository/API → data mapping → components → browser DOM
+```
+- Supabase remains the single source of truth
+- No hardcoded production content
+- No fake service records or pricing
+- No duplicate content sources
+- No direct browser database queries bypassing established architecture
+- No unapproved database migrations
+- Design layer consumes existing data contracts
+- All existing Next.js routes and components preserved
+
+## Design Workflow
+1. Research and understand the page
+2. Inspect existing components and data contracts
+3. Explore visual directions
+4. Review and approve the design
+5. Implement the approved design
+6. Compare the implementation with the design
+7. Test desktop, tablet and mobile
+8. Check accessibility and interaction states
+9. Run type-check, lint and production build
+10. Report outstanding issues
+
+## Ten Public Routes
+- `/` — Homepage
+- `/business/conference` — Conference
+- `/business/events` — Events
+- `/business/grooming-care` — Grooming and Care
+- `/contact` — Contact
+- `/experiences/lounge` — Lounge
+- `/experiences/restaurant` — Restaurant
+- `/experiences/restaurant-menu` — Restaurant Menu
+- `/experiences/vip` — VIP Experiences
+- `/gallery` — Gallery
+
+Each route retains its individual visual personality while sharing one consistent design system.

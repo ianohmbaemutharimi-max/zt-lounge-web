@@ -38,7 +38,7 @@ export function DesktopNavigation({ navTree, className }: DesktopNavigationProps
             const active = isActive(item.routePath);
 
             return (
-              <li key={item.routePath} className="relative">
+              <li key={item.routePath} className="relative group">
                 <Link
                   href={item.routePath}
                   className={cn(
@@ -52,7 +52,7 @@ export function DesktopNavigation({ navTree, className }: DesktopNavigationProps
                     className={cn(
                       "absolute bottom-0 left-0 right-0 h-[2px] bg-champagne",
                       "transition-transform duration-300 origin-left",
-                      active ? "scale-x-100" : "scale-x-0"
+                      active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
                     )}
                   />
                 </Link>
@@ -97,7 +97,7 @@ export function DesktopNavigation({ navTree, className }: DesktopNavigationProps
               aria-expanded={false}
             >
               {groupName}
-              <svg className="ml-1 w-4 h-4 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="ml-1 w-4 h-4 inline-block transition-transform duration-200 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
             </button>

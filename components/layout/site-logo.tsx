@@ -8,6 +8,7 @@ interface SiteLogoProps {
   className?: string;
   showText?: boolean;
   size?: "sm" | "md" | "lg";
+  asLink?: boolean;
 }
 
 export function SiteLogo({ 
@@ -21,9 +22,9 @@ export function SiteLogo({
   const logoAlt = logo?.alt_text ?? `${brandName} logo`;
   
   const sizeClasses = {
-    sm: "h-8 w-8",
-    md: "h-10 w-10",
-    lg: "h-12 w-12"
+    sm: "h-8 w-8 rounded-square",
+    md: "h-10 w-10 rounded-square",
+    lg: "h-12 w-12 rounded-square",
   };
 
   const textSizeClasses = {

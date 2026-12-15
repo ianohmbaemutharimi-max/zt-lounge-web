@@ -30,23 +30,29 @@ export function PricingSection({ items, data, section }: PricingSectionProps & {
   }
 
   return (
-    <section className="py-24 md:py-32 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
+    <section className="py-24 md:py-40 lg:py-48 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-7xl mx-auto px-4">
-        <h2 className="text-3xl font-bold text-primary mb-12 text-center">Pricing Packages</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <h2 className="heading-lg font-bold text-primary mb-12 text-center">Pricing Packages</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {activeItems.map((item) => (
-            <div key={item.id} className="rounded-lg border border-border p-6 hover:border-primary transition-colors">
+            <div key={item.id} className="border border-border p-8 hover:border-champagne transition-colors group relative overflow-hidden">
               {item.resolved_media_url && item.alt_text ? (
-                <div className="rounded-lg overflow-none shadow-md mb-4">
-                  <Image src={item.resolved_media_url} alt={item.resolved_media_alt ?? item.alt_text ?? "Package"} width={300} height={200} className="w-full h-48 object-cover" />
+                <div className="relative aspect-[4/3] mb-6 overflow-hidden rounded-lg border border-border/60">
+                  <Image
+                    src={item.resolved_media_url}
+                    alt={item.resolved_media_alt ?? item.alt_text ?? "Package"}
+                    width={400}
+                    height={300}
+                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                  />
                 </div>
               ) : null}
-              <h3 className="text-xl font-semibold text-primary mb-2">{item.name}</h3>
+              <h3 className="text-lg font-serif font-semibold text-primary mb-2">{item.name}</h3>
               {item.price !== null && item.price !== undefined && (
                 <p className="text-2xl font-bold text-foreground mb-2">KES {item.price}</p>
               )}
               {item.description && (
-                <p className="text-text text-sm leading-relaxed">{item.description}</p>
+                <p className="text-charcoal/90 text-sm leading-relaxed mb-6">{item.description}</p>
               )}
             </div>
           ))}

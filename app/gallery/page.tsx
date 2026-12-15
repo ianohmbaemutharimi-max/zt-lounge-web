@@ -19,7 +19,7 @@ export default async function GalleryPage() {
   return (
     <main className="flex-1 pb-12">
       {/* Gallery sections rendered from database */}
-      <SectionRenderer sections={sections} />
+      <SectionRenderer sections={sections} page={page} />
     </main>
   );
 }

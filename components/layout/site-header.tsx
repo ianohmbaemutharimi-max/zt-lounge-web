@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { DesktopNavigation } from "@/components/layout/desktop-navigation";
+import { MobileNavigation } from "@/components/layout/mobile-navigation";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { WhatsAppLink } from "@/components/layout/whatsapp-link";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -10,6 +11,7 @@ import { SiteLogo } from "@/components/layout/site-logo";
 import { SharedContent } from "@/types/content.types";
 import type { NavTreeItem } from "@/types/content.types";
 import { Menu, X, Phone } from "lucide-react";
+
 
 interface SiteHeaderProps {
   content: SharedContent;
@@ -21,14 +23,43 @@ export function SiteHeader({ content, navTree }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
+  // Enhanced scroll handler with reduced-motion support
+  const handleScroll = useCallback(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setIsScrolled(false);
+      return;
+    }
+    setIsScrolled(window.scrollY > 10);
+  }, []);
 
+  useEffect(() => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [handleScroll]);
+
+  // Handle escape key for mobile menu
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && menuOpen) {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [menuOpen]);
+
+  // Prevent background scrolling when mobile menu is open
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
 
   const solidBg = isScrolled;
 
@@ -42,7 +73,7 @@ export function SiteHeader({ content, navTree }: SiteHeaderProps) {
         className={`
           sticky top-0 z-50 w-full transition-all duration-500 ease-out
           ${solidBg
-            ? "bg-background/95 backdrop-blur-md border-b border-border/60 shadow-sm"
+            ? "bg-background/95 backdrop-blur-md border-b border-border/60 shadow-lg"
             : "bg-transparent border-b border-transparent"
           }
         `}
@@ -63,7 +94,7 @@ export function SiteHeader({ content, navTree }: SiteHeaderProps) {
                 size="md"
               />
             </div>
-            <span className="heading-sm !text-[1.5rem] !leading-none tracking-wide">
+            <span className="heading-sm !text-[1.5rem] !leading-none tracking-wide font-semibold">
               {content.branding?.brand_name ?? "ZT Lounge"}
             </span>
           </Link>
@@ -87,7 +118,7 @@ export function SiteHeader({ content, navTree }: SiteHeaderProps) {
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               aria-controls="mobile-drawer"
-              className="lg:hidden w-9 h-9 flex items-center justify-center rounded-full border border-border bg-ivory text-foreground hover:text-champagne hover:border-champagne transition-all duration-200"
+              className="lg:hidden w-9 h-9 flex items-center justify-center rounded-full border border-border bg-ivory text-foreground hover:text-champagne hover:border-champagne transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-champagne/50 focus:ring-offset-2"
             >
               {menuOpen ? <X size={17} /> : <Menu size={17} />}
             </button>
@@ -100,7 +131,7 @@ export function SiteHeader({ content, navTree }: SiteHeaderProps) {
         aria-hidden={!menuOpen}
         className={`
           fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden
-          transition-opacity duration-300
+          transition-opacity duration-300 ease-out
           ${menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
         `}
         onClick={() => setMenuOpen(false)}
@@ -120,6 +151,11 @@ export function SiteHeader({ content, navTree }: SiteHeaderProps) {
           transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)]
           ${menuOpen ? "translate-x-0" : "translate-x-full"}
         `}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setMenuOpen(false);
+          }
+        }}
       >
         <div className="flex items-center justify-between px-6 py-5 border-b border-border">
           <Link
@@ -135,23 +171,23 @@ export function SiteHeader({ content, navTree }: SiteHeaderProps) {
                 size="md"
               />
             </div>
-            <span className="heading-sm !text-[1.25rem]">
+            <span className="heading-sm !text-[1.25rem] font-semibold">
               {content.branding?.brand_name ?? "ZT Lounge"}
             </span>
           </Link>
           <button
             onClick={() => setMenuOpen(false)}
             aria-label="Close menu"
-            className="w-8 h-8 flex items-center justify-center rounded-full border border-border text-foreground/60 hover:text-champagne"
+            className="w-8 h-8 flex items-center justify-center rounded-full border border-border text-foreground/60 hover:text-champagne transition-colors focus:outline-none focus:ring-2 focus:ring-champagne/50 focus:ring-offset-2"
           >
             <X size={16} />
           </button>
         </div>
 
-        <nav className="flex flex-col px-6 py-6 gap-1 flex-1" aria-label="Mobile navigation">
-          <DesktopNavigation
+        <nav className="flex flex-col px-6 py-6 gap-1 flex-1 overflow-y-auto" aria-label="Mobile navigation">
+          <MobileNavigation
             navTree={navTree}
-            className="flex flex-col gap-0"
+            onClose={() => setMenuOpen(false)}
           />
         </nav>
 
@@ -164,7 +200,7 @@ export function SiteHeader({ content, navTree }: SiteHeaderProps) {
           <div className="flex items-center justify-between">
             <a
               href={`tel:${content.business?.phone || ""}`}
-              className="text-sm-body hover:text-champagne transition-colors"
+              className="text-sm-body hover:text-champagne transition-colors flex items-center gap-2"
             >
               <Phone size={14} />
               {content.business?.phone || ""}

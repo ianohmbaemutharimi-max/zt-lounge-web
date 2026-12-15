@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import { Geist, Geist_Mono, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { getNavTree } from "@/lib/repositories/sections.repository";
 import { getSharedContent } from "@/lib/repositories/shared-content.repository";
@@ -18,10 +18,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const playfairDisplay = Playfair_Display({
-  variable: "--font-playfair-display",
+const cormorantGaramond = Cormorant_Garamond({
+  variable: "--font-cormorant-garamond",
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -71,11 +71,13 @@ export default async function RootLayout({
 }: React.PropsWithChildren) {
   const content = await getSharedContent();
   const navTree = await getNavTree();
+  
+  
 
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${playfairDisplay.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${cormorantGaramond.variable} h-full antialiased`}
     >
       <head>
         {/* Favicon */}
@@ -94,9 +96,15 @@ export default async function RootLayout({
         )}
       </head>
       <body className="min-h-full flex flex-col text-foreground antialiased">
+        <a 
+          href="#main-content" 
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-primary-foreground px-4 py-2 rounded-md focus:z-50"
+        >
+          Skip to main content
+        </a>
         <SiteHeader content={content} navTree={navTree} />
-        <main className="flex-1">{children}</main>
-        <SiteFooter content={content} navTree={navTree} />
+        <main id="main-content" className="flex-1">{children}</main>
+        <SiteFooter content={content} />
       </body>
     </html>
   );

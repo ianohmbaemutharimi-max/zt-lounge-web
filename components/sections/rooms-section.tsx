@@ -15,18 +15,18 @@ export function RoomsSection({ items, data, section }: RoomsSectionProps & { sec
   }
 
   return (
-    <section className="py-24 md:py-32 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
+    <section className="py-24 md:py-40 lg:py-48 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-7xl mx-auto px-4">
-        <h2 className="text-3xl font-bold text-primary mb-12 text-center">Room Layouts</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <h2 className="heading-lg font-bold text-primary mb-12 text-center">Room Layouts</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {activeItems.map((item) => (
-            <div key={item.id} className="rounded-lg border border-border p-6 hover:border-primary transition-colors">
-              <h3 className="text-xl font-semibold text-primary mb-2">{item.layout_name}</h3>
+            <div key={item.id} className="border border-border p-8 hover:border-champagne transition-colors group relative overflow-hidden">
+              <h3 className="text-lg font-serif font-semibold text-primary mb-2 group-hover:text-champagne transition-colors">{item.layout_name}</h3>
               {item.capacity_min !== null && item.capacity_max !== null && (
-                <p className="text-text mb-2">Capacity: {item.capacity_min} - {item.capacity_max} guests</p>
+                <p className="text-charcoal/90 text-sm leading-relaxed mb-2">Capacity: {item.capacity_min} - {item.capacity_max} guests</p>
               )}
               {item.description && (
-                <p className="text-text text-sm leading-relaxed">{item.description}</p>
+                <p className="text-charcoal/90 text-sm leading-relaxed mb-6">{item.description}</p>
               )}
             </div>
           ))}

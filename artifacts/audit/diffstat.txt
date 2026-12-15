@@ -1,0 +1,71 @@
+﻿ =                                                  |    0
+ _nav-cards-backup.txt                              |  Bin 5310 -> 0 bytes
+ app/business/conference/page.tsx                   |    2 +-
+ app/business/events/page.tsx                       |    2 +-
+ app/business/grooming-care/page.tsx                |    2 +-
+ app/contact/page.tsx                               |    2 +-
+ app/experiences/lounge/page.tsx                    |    2 +-
+ app/experiences/restaurant-menu/page.tsx           |    2 +-
+ app/experiences/restaurant/page.tsx                |    2 +-
+ app/experiences/vip/page.tsx                       |    2 +-
+ app/gallery/page.tsx                               |    2 +-
+ app/globals.css                                    |   28 +-
+ app/layout.tsx                                     |   22 +-
+ app/not-found.tsx                                  |    2 +-
+ app/page.tsx                                       |    3 +-
+ components/layout/desktop-navigation.tsx           |    6 +-
+ components/layout/mobile-navigation.tsx            |  124 +-
+ components/layout/site-footer.tsx                  |  379 +++--
+ components/layout/site-header.tsx                  |   68 +-
+ components/layout/site-logo.tsx                    |    7 +-
+ components/sections/faq-section.tsx                |    4 +-
+ components/sections/hero-section.tsx               |  445 ++++--
+ components/sections/info-cards-section.tsx         |   14 +-
+ components/sections/introduction-section.tsx       |   18 +-
+ components/sections/menu-list-section.tsx          |   23 +-
+ components/sections/nav-cards-section.tsx          |   45 +-
+ components/sections/pricing-section.tsx            |   22 +-
+ components/sections/promotions-section.tsx         |   14 +-
+ components/sections/rooms-section.tsx              |   14 +-
+ components/sections/section-renderer.tsx           |   37 +-
+ components/sections/testimonials-section.tsx       |  136 +-
+ components/ui/button.tsx                           |   87 +-
+ conference.txt                                     |   17 -
+ contact.txt                                        |   17 -
+ data/restaurant-menu.ts                            |   51 -
+ e2e/screenshot-test.test.ts                        |   46 -
+ e2e/visual-audit.spec.ts                           |  122 --
+ gallery.html                                       |  Bin 224802 -> 99930 bytes
+ home.html                                          |  Bin 246843 -> 100380 bytes
+ lib/repositories/shared-content.repository.ts      |   62 +-
+ lib/resolvers/page-resolver.ts                     |    6 +-
+ lib/section-registry.ts                            |   11 +-
+ package.json                                       |    6 +
+ pnpm-lock.yaml                                     | 1487 +++++++++++++++++++-
+ scripts/verify-contract.mjs                        |  343 -----
+ test-output.txt                                    |  Bin 848 -> 0 bytes
+ test-results/.last-run.json                        |   21 -
+ .../error-context.md                               |   27 -
+ .../error-context.md                               |  213 ---
+ .../error-context.md                               |  146 --
+ .../error-context.md                               |  149 --
+ .../error-context.md                               |  200 ---
+ .../error-context.md                               |  213 ---
+ .../error-context.md                               |  192 ---
+ .../error-context.md                               |  192 ---
+ .../error-context.md                               |  192 ---
+ .../error-context.md                               |  162 ---
+ .../error-context.md                               |  192 ---
+ .../error-context.md                               |  213 ---
+ .../error-context.md                               |  192 ---
+ .../error-context.md                               |  213 ---
+ .../error-context.md                               |  192 ---
+ .../error-context.md                               |  213 ---
+ test-routes-simple.ps1                             |   72 -
+ test-routes-verification.mjs                       |  300 ----
+ test-routes.ps1                                    |  163 ---
+ test-runner.mjs                                    |  330 -----
+ tests/application-consistency.test.ts              |  102 --
+ tests/database-audit.test.ts                       |  185 ---
+ vitest.config.ts                                   |   28 +-
+ 70 files changed, 2562 insertions(+), 5224 deletions(-)

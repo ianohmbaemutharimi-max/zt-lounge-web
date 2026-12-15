@@ -17,7 +17,7 @@ export default async function ContactPage() {
 
   return (
     <main className="flex-1 pb-12">
-      <SectionRenderer sections={sections} />
+      <SectionRenderer sections={sections} page={page} />
     </main>
   );
 }

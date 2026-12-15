@@ -3,21 +3,21 @@
 /* ZT Lounge — Luxury Editorial Hospitality Design Tokens */
 :root {
   --background: #FBF9F5;
-  --foreground: #171717;
-  --primary: #171717;
+  --foreground: #171916;
+  --primary: #171916;
   --primary-foreground: #FBF9F5;
   --secondary: #292D28;
   --secondary-foreground: #FBF9F5;
   --accent: #C6A875;
-  --accent-foreground: #171717;
+  --accent-foreground: #171916;
   --border: #E8E4D8;
   --input: #E8E4D8;
   --ring: #C6A875;
   --radius: 0.25rem;
   --champagne: #C6A875;
-  --champagne-foreground: #171717;
+  --champagne-foreground: #171916;
   --ivory: #F5F1E9;
-  --charcoal: #171717;
+  --charcoal: #171916;
   --alternate-background: #F4F1EA;
   --white: #FFFFFF;
 }
@@ -43,27 +43,27 @@
   --radius-medium: var(--radius);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-playfair-display), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-serif: var(--font-cormorant-garamond), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #171717;
+    --background: #171916;
     --foreground: #FBF9F5;
     --primary: #FBF9F5;
-    --primary-foreground: #171717;
+    --primary-foreground: #171916;
     --secondary: #C6A875;
-    --secondary-foreground: #171717;
+    --secondary-foreground: #FBF9F5;
     --accent: #C6A875;
-    --accent-foreground: #171717;
+    --accent-foreground: #171916;
     --border: #292D28;
     --input: #292D28;
     --ring: #C6A875;
     --champagne: #C6A875;
-    --champagne-foreground: #171717;
-    --ivory: #171717;
-    --charcoal: #171717;
-    --alternate-background: #171717;
+    --champagne-foreground: #171916;
+    --ivory: #F5F1E9;
+    --charcoal: #171916;
+    --alternate-background: #F4F1EA;
     --white: #FBF9F5;
   }
 }

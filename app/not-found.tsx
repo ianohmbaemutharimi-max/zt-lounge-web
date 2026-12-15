@@ -46,7 +46,7 @@ export default async function NotFound() {
         </div>
       </section>
 
-      <SiteFooter content={content} navTree={navTree} />
+      <SiteFooter content={content} />
     </main>
   );
 }

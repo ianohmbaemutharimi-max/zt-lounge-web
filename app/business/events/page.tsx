@@ -44,7 +44,7 @@ export default async function EventsPage() {
   return (
     <main className="flex-1 pb-12">
       {/* Sections rendered from database */}
-      <SectionRenderer sections={sections} />
+      <SectionRenderer sections={sections} page={page} />
     </main>
   );
 }

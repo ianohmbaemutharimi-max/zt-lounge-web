@@ -30,12 +30,16 @@ export async function resolvePage(slug: string): Promise<PageResolutionResult> {
       .select("id, name, slug, is_active, service_cards_enabled, service_packages_enabled")
       .eq("slug", slug)
       .eq("is_active", true)
+      .limit(1)
       .single();
 
     if (error) {
+      // single() throws PGRST114 when no rows match; treat as "not found"
       console.error(`[resolvePage] Page fetch error for slug "${slug}":`, error.message);
-    } else {
+    } else if (data) {
       page = data as ActivePage;
+    } else {
+      console.log(`[resolvePage] No active page found for slug: "${slug}"`);
     }
   } catch (err) {
     console.error(`[resolvePage] Page fetch exception for slug "${slug}":`, err instanceof Error ? err.message : String(err));

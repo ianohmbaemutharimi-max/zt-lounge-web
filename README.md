@@ -4,11 +4,11 @@ Public-facing ZT Lounge website built with Next.js, React and TypeScript.
 
 ## Project status
 
-Documentation system established in `docs/implementation/`. Project initialized (Phase 1). No website pages implemented yet.
+Documentation system established in `docs/`. Project initialized (Phase 1). Website pages are implemented across all 10 public routes plus `not-found`. Recent commits have stabilized the section pipeline and data flow.
 
 ## Documentation
 
-Implementation documentation lives in `docs/implementation/`:
+Implementation documentation lives in `docs/`:
 
 | Document | Purpose |
 |---|---|

@@ -14,7 +14,7 @@ export function FaqSection({ items, data, section }: FaqSectionProps & { section
     // Render a minimal placeholder so the section wrapper has non-zero height.
     // The section is registered as active in the DB; we just have no FAQ rows yet.
     return (
-      <section className="py-16 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0} aria-label="Frequently Asked Questions">
+      <section className="py-24 md:py-40 lg:py-48 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0} aria-label="Frequently Asked Questions">
         <div className="max-w-7xl mx-auto px-4 text-center text-muted-foreground text-sm">
           No FAQs available at this time.
         </div>
@@ -23,7 +23,7 @@ export function FaqSection({ items, data, section }: FaqSectionProps & { section
   }
 
   return (
-    <section className="py-24 md:py-32 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
+    <section className="py-24 md:py-40 lg:py-48 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-7xl mx-auto px-4">
         <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-12 text-center tracking-tight">
           Frequently Asked Questions

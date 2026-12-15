@@ -34,31 +34,38 @@ export function NavCardsSection({ cards, data, section }: NavCardsSectionProps &
   }
 
   return (
-    <section className="py-24 md:py-32 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
+    <section className="py-24 md:py-40 lg:py-48 bg-background" data-section-id={section?.id ?? ""} data-section-type={section?.section_type ?? ""} data-display-order={section?.display_order ?? 0}>
       <div className="max-w-7xl mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {activeCards.map((card) => (
             <div
               key={card.id}
-              className="border border-border p-4 hover:border-champagne transition-colors"
+              className="border border-border p-8 hover:border-champagne transition-colors group relative overflow-hidden"
             >
-              <h3 className="text-lg font-medium text-primary mb-2">
-                <a href={card.href} className="text-primary hover underline">
+              <a href={card.href} className="block">
+                <div className="relative aspect-[4/3] mb-6 overflow-hidden rounded-lg border border-border/60 group-hover:border-champagne transition-colors">
+                  {card.media?.public_url && (
+                    <Image
+                      src={card.media.public_url}
+                      alt={card.media.alt_text ?? card.name}
+                      width={400}
+                      height={300}
+                      className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                    />
+                  )}
+                </div>
+                <h3 className="text-lg font-serif font-semibold text-primary mb-3 group-hover:text-champagne transition-colors">
                   {card.name}
-                </a>
-              </h3>
-              {card.media?.public_url && (
-                <Image
-                  src={card.media.public_url}
-                  alt={card.media.alt_text ?? card.name}
-                  width={400}
-                  height={200}
-                  className="mt-4 w-full h-48 object-cover rounded"
-                />
-              )}
-              <p className="text-sm text-charcoal/80 mt-2 line-clamp-2">
-                {card.description || ""}
-              </p>
+                </h3>
+                {card.description && (
+                  <p className="text-charcoal/80 text-sm leading-relaxed line-clamp-2 mb-6">
+                    {card.description}
+                  </p>
+                )}
+                <span className="text-xs font-semibold tracking-widest text-champagne uppercase">
+                  Explore
+                </span>
+              </a>
             </div>
           ))}
         </div>

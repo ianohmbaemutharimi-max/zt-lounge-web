@@ -8,7 +8,10 @@ interface MenuListSectionProps extends BaseSectionProps {
 }
 
 export function MenuListSection({ items, data, section }: MenuListSectionProps & { section?: PageSection }) {
-  const resolvedItems = ((items?.length ?? 0) > 0 ? items : (Array.isArray(data) ? data : [])) ?? [];
+  // Resolve items: use explicit items prop if provided, otherwise fall back to data from database
+  const resolvedItems = (items != null && items?.length > 0 ? items : ensureMenuItems(data)) ?? [];
+
+  // Filter to active items only
   const activeItems = resolvedItems.filter((item) => item.is_active);
 
   // WI-5: Return null for empty data instead of showing empty grid
@@ -22,11 +25,11 @@ export function MenuListSection({ items, data, section }: MenuListSectionProps &
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {activeItems.map((item) => (
             <div key={item.id} className="border border-border p-8 hover:border-champagne transition-colors group">
-              {item.media_id && item.alt_text ? (
+              {item.media_id ? (
                 <div className="relative rounded-sm overflow-none shadow-sm mb-6">
                   <Image
-                    src="/placeholder-menu-item.jpg"
-                    alt={item.alt_text}
+                    src={item.media_id?.startsWith("http") ? item.media_id : `/api/menu-image/${item.id}`}
+                    alt={item.name ?? "Menu item"}
                     width={400}
                     height={300}
                     className="w-full h-48 object-cover object-center"
@@ -51,4 +54,16 @@ export function MenuListSection({ items, data, section }: MenuListSectionProps &
       </div>
     </section>
   );
+}
+
+/** Ensures menu items data is properly extracted from various sources */
+function ensureMenuItems(data: unknown): MenuItem[] {
+  // If data is already an array of MenuItem, return it
+  if (Array.isArray(data)) {
+    const items = data.filter((item): item is MenuItem => item && typeof item === "object" && "is_active" in item);
+    return items.length > 0 ? items : [];
+  }
+
+  // If data is null/undefined, return empty array
+  return [];
 }

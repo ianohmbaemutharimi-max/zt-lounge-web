@@ -50,7 +50,7 @@ export default async function RestaurantMenuPage() {
   return (
     <main className="flex-1 pb-12">
       {/* Restaurant Menu Sections from database */}
-      <SectionRenderer sections={sections} />
+      <SectionRenderer sections={sections} page={page} />
     </main>
   );
 }

@@ -10,6 +10,41 @@ interface LoadedSectionData {
   data: unknown;
 }
 
+interface SourceTableCapabilities {
+  /** Whether the source table exposes an `is_active` flag to filter on. */
+  isActive: boolean;
+  /** Whether the source table exposes a `display_order` column to sort on. */
+  displayOrder: boolean;
+}
+
+/**
+ * Standard content tables expose both `is_active` and `display_order`.
+ * Unlisted tables inherit this, so newly added content tables keep working
+ * without touching this file.
+ */
+const DEFAULT_TABLE_CAPABILITIES: SourceTableCapabilities = {
+  isActive: true,
+  displayOrder: true,
+};
+
+/**
+ * Per-source-table capability overrides.
+ *
+ * `section_types.source_table` values are not uniform. `business_settings` is a
+ * single configuration row (business name, address, hours, coordinates) and has
+ * neither `is_active` nor `display_order`. PostgREST rejects the entire request
+ * when a filter or order references a missing column, which previously collapsed
+ * `contact_info` and `location` to an empty array. A table must opt out here
+ * explicitly rather than relying on runtime schema introspection.
+ */
+const SOURCE_TABLE_CAPABILITIES: Record<string, SourceTableCapabilities> = {
+  business_settings: { isActive: false, displayOrder: false },
+};
+
+function getTableCapabilities(tableName: string): SourceTableCapabilities {
+  return SOURCE_TABLE_CAPABILITIES[tableName] ?? DEFAULT_TABLE_CAPABILITIES;
+}
+
 /**
  * Loads data for all active sections of a page from their respective source tables.
  * Uses scope_mode to determine how to scope the query:
@@ -199,8 +234,11 @@ export async function loadSectionData({
 
     let query = supabase.from(tableName).select("*");
 
-    // Schema is known from migrations; filter on is_active directly.
-    query = query.eq("is_active", true);
+    const capabilities = getTableCapabilities(tableName);
+
+    if (capabilities.isActive) {
+      query = query.eq("is_active", true);
+    }
 
     if (tableName === "gallery") {
   // Gallery page: fetch items with show_in_gallery_page=true via scope_column (page_id)
@@ -215,12 +253,17 @@ export async function loadSectionData({
   query = query.eq(scopeColumn, pageId);
 }
 
-    const orderedQuery = query.order("display_order", { ascending: true });
+    const orderedQuery = capabilities.displayOrder
+      ? query.order("display_order", { ascending: true })
+      : query;
 
     const { data, error } = await orderedQuery;
 
     if (error) {
-      console.error(`[section-data.repository] Failed to fetch ${tableName}:`, error.message);
+      console.error(
+        `[section-data.repository] Failed to fetch ${tableName} (section types: ${typeKeys.join(", ")}):`,
+        error.message
+      );
       tableData.set(tableName, []);
       continue;
     }
